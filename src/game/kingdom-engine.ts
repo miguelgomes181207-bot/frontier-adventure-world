@@ -1,5 +1,5 @@
 // Browser-only: this module is loaded dynamically from the mounted game view.
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { js as Pathfinder } from 'easystarjs';
 import kingdomAsset from '@/assets/aethelgard-kingdom.png.asset.json';
 import { buildGrid, CELL, isWalkable, LOCATIONS, MAP_HEIGHT, MAP_WIDTH, SPAWN, type Location, type Point } from './kingdom-map';

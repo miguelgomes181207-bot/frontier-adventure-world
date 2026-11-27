@@ -1,6 +1,40 @@
 import { describe, expect, it } from "vitest";
-import { cartTotal, STARTING_GOLD } from "./data";
+import { cartTotal, RACES, STARTING_GOLD } from "./data";
+
 describe("loja inicial", () => {
   it("soma os preços", () => expect(cartTotal(["espada", "couro"])).toBe(85));
   it("ouro inicial é 100", () => expect(STARTING_GOLD).toBe(100));
+});
+
+const expectedRaces = [
+  { id: "humano", name: "Humano", attributes: { atq: 2, def: 2, agi: 2, int: 2 }, description: "Adaptável e versátil, sem especialização extrema." },
+  { id: "elfo", name: "Elfo", attributes: { atq: 1, def: 1, agi: 4, int: 2 }, description: "Ágil e afinidade arcana, mas corpo leve e frágil." },
+  { id: "anao", name: "Anão", attributes: { atq: 3, def: 3, agi: 1, int: 1 }, description: "Resistente e forte, porém lento e pouco diplomático." },
+  { id: "orc", name: "Orc", attributes: { atq: 4, def: 2, agi: 1, int: 1 }, description: "Força bruta e resistência, mas pouco acadêmico e intimidador." },
+  { id: "tritao", name: "Tritão", attributes: { atq: 1, def: 1, agi: 4, int: 2 }, description: "Veloz na água e místico, mais frágil fora do mar." },
+  { id: "gnomo", name: "Gnomo", attributes: { atq: 0, def: 1, agi: 3, int: 4 }, description: "Mente inventiva e ágil, mas de pouca força física." },
+  { id: "draconato", name: "Draconato", attributes: { atq: 3, def: 3, agi: 0, int: 2 }, description: "Escamas protetoras e presença forte, mas baixa agilidade." },
+  { id: "celestial", name: "Celestial", attributes: { atq: 1, def: 2, agi: 2, int: 3 }, description: "Presença radiante e afinidade divina, com foco místico em vez de força bruta." },
+  { id: "gigante", name: "Gigante", attributes: { atq: 4, def: 4, agi: 0, int: 0 }, description: "Colossal e resistente a impactos, mas lento e pouco racional." },
+  { id: "goblin", name: "Goblin", attributes: { atq: 1, def: 1, agi: 5, int: 1 }, description: "Rápido e traiçoeiro, porém frágil e malvisto." },
+  { id: "elfo_negro", name: "Elfo Negro", attributes: { atq: 1, def: 1, agi: 3, int: 3 }, description: "Reflexos rápidos e magia sombria, com desconfiança social." },
+  { id: "quimera", name: "Quimera", attributes: { atq: 3, def: 2, agi: 2, int: 1 }, description: "Híbrido humano-animal com instinto e força, menos foco acadêmico." },
+  { id: "gargula", name: "Gárgula", attributes: { atq: 2, def: 4, agi: 1, int: 1 }, description: "Corpo de pedra resistente, mas pesado e de aspecto assustador." },
+  { id: "povo_lagarto", name: "Povo-Lagarto", attributes: { atq: 2, def: 3, agi: 2, int: 1 }, description: "Couro escamoso e instinto predador, com pouca empatia social." },
+  { id: "fada", name: "Fada", attributes: { atq: 0, def: 0, agi: 3, int: 5 }, description: "Magia inata e agilidade altíssimas, mas extremamente frágil." },
+  { id: "ciborgue", name: "Ciborgue", attributes: { atq: 2, def: 3, agi: 2, int: 1 }, description: "Implantes reforçam defesa e força, mas reduzem social e dependem de energia/manutenção." },
+  { id: "vampiro", name: "Vampiro", attributes: { atq: 2, def: 0, agi: 3, int: 3 }, description: "Veloz, místico e sedutor, mas com baixa resistência física." },
+  { id: "homem_fera", name: "Homem-Fera", attributes: { atq: 3, def: 2, agi: 3, int: 0 }, description: "Explosão física e instinto animal, com menor controle racional." },
+] as const;
+
+describe("raças", () => {
+  it("oferece exatamente as 18 raças enviadas", () => {
+    expect(RACES).toHaveLength(18);
+  });
+
+  for (const expected of expectedRaces) {
+    it(`${expected.name} tem os atributos e a descrição enviados`, () => {
+      expect(RACES.find((race) => race.id === expected.id)).toMatchObject(expected);
+    });
+  }
 });

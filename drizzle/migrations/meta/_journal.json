@@ -15,6 +15,13 @@
       "when": 1795789964964,
       "tag": "0001_fix_create_character_total",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795791164239,
+      "tag": "0002_add_all_playable_races",
+      "breakpoints": true
     }
   ]
 }

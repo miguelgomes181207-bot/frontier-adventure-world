@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CLASSES, ITEMS, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
+import { CLASSES, ITEMS, RACE_ATTRIBUTES, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
 
 const characterQuery = {
   queryKey: ["character"],
@@ -116,7 +116,16 @@ function Creator() {
 
       {step === 0 && (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {RACES.map((r) => <Choice key={r.id} active={race === r.id} onClick={() => setRace(r.id)} title={r.name} sub={`${r.bonus} · ${r.flaw}`} desc={r.lore} />)}
+          {RACES.map((r) => (
+            <Choice
+              key={r.id}
+              active={race === r.id}
+              onClick={() => setRace(r.id)}
+              title={r.name}
+              sub={RACE_ATTRIBUTES.map((attribute) => `${r.attributes[attribute.id]} ${attribute.label}`).join(" · ")}
+              desc={r.description}
+            />
+          ))}
         </div>
       )}
       {step === 1 && (

@@ -30,7 +30,7 @@ const expectedRaces = [
 describe("raças", () => {
   it("oferece 18 raças, com Golem no lugar do Povo-Lagarto", () => {
     expect(RACES).toHaveLength(18);
-    expect(RACES.some((r) => r.id === "povo_lagarto")).toBe(false);
+    expect(RACES.some((r) => (r.id as string) === "povo_lagarto")).toBe(false);
   });
 
   for (const expected of expectedRaces) {

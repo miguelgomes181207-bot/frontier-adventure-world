@@ -137,7 +137,7 @@ export const CLASSES = [
   { id: "alquimista_combate", name: "Alquimista de Combate", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Lança frascos explosivos, corrosivos ou de efeito em área a média/longa distância.", weapons: ["adaga"] },
   { id: "atirador", name: "Atirador", attributes: { forca: 2, resistencia: 1, alcance: 5 }, desc: "Especialista em atingir alvos distantes com precisão, mantendo-se afastado do perigo.", weapons: ["arco"] },
   { id: "domador_invocador", name: "Domador / Invocador", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Coordena aliados ou criaturas à distância enquanto mantém posição segura.", weapons: ["cajado"] },
-] as const satisfies readonly { weapons: readonly string[] }[];
+] as const;
 
 export const ITEMS = [
   { id: "capuz", name: "Capuz de Lã", type: "Roupa", price: 15 },

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,9 +20,9 @@ const charactersQuery = {
 export const Route = createFileRoute("/_authenticated/jornada")({
   head: () => ({
     meta: [
-      { title: "Sua jornada — Crônicas Sombrias" },
+      { title: "Sua jornada — Frontier" },
       { name: "description", content: "Crie e equipe seu herói." },
-      { property: "og:title", content: "Sua jornada — Crônicas Sombrias" },
+      { property: "og:title", content: "Sua jornada — Frontier" },
       { property: "og:description", content: "Crie e equipe seu herói." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -45,7 +45,7 @@ function Shell({ children, lab = true }: { children: React.ReactNode; lab?: bool
     <main className={`min-h-screen ${lab ? "lab" : ""}`}>
       <div className="mx-auto max-w-5xl px-6 py-10">
       <header className="mb-10 flex items-center justify-between">
-        <span className="font-display text-xl text-gold">Crônicas Sombrias</span>
+        <span className="font-display text-xl text-gold">Frontier</span>
         <Button variant="ghost" size="sm" onClick={sair}>Sair</Button>
       </header>
       {children}
@@ -57,6 +57,7 @@ function Shell({ children, lab = true }: { children: React.ReactNode; lab?: bool
 function Jornada() {
   const { data: saves } = useSuspenseQuery(charactersQuery);
   const [slot, setSlot] = useState<number | null>(null);
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const remove = useMutation({
     mutationFn: async (n: number) => {
@@ -68,12 +69,12 @@ function Jornada() {
 
   if (slot !== null) {
     const hero = saves.find((h) => h.slot === slot);
-    if (!hero) return <Shell><Creator slot={slot} onBack={() => setSlot(null)} /></Shell>;
+    if (!hero) return <Shell><Creator slot={slot} onBack={() => navigate({ to: "/" })} /></Shell>;
     const race = RACES.find((r) => r.id === hero.race);
     const cls = CLASSES.find((c) => c.id === hero.class);
     return (
       <Shell lab={false}>
-        <Button variant="outline" size="sm" className="mb-6" onClick={() => setSlot(null)}>← Voltar aos saves</Button>
+        <Button asChild variant="outline" size="sm" className="mb-6"><Link to="/">← Voltar à tela inicial</Link></Button>
         <div className="rounded border bg-card p-8">
           <p className="font-display text-sm tracking-widest text-muted-foreground">SEU HERÓI · SAVE {slot}</p>
           <h1 className="mt-2 font-display text-4xl text-gold">{hero.name}</h1>

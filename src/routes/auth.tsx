@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Entrar — Crônicas Sombrias" },
+      { title: "Entrar — Frontier" },
       { name: "description", content: "Entre para salvar seu herói." },
-      { property: "og:title", content: "Entrar — Crônicas Sombrias" },
+      { property: "og:title", content: "Entrar — Frontier" },
       { property: "og:description", content: "Entre para salvar seu herói." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -8,9 +8,9 @@ import { LANGS, T, useSettings } from "@/game/settings";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Crônicas Sombrias — Laboratório de Criação" },
+      { title: "Frontier — Laboratório de Criação" },
       { name: "description", content: "Antes do reino, o laboratório: crie o ser que você será e comece sua jornada." },
-      { property: "og:title", content: "Crônicas Sombrias" },
+      { property: "og:title", content: "Frontier" },
       { property: "og:description", content: "Antes do reino, o laboratório: crie o ser que você será." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,7 +35,7 @@ function Index() {
         <div className="absolute size-6 rounded-full bg-primary" />
       </div>
       <p className="font-sans text-sm tracking-[0.4em] text-muted-foreground">{t.tagline}</p>
-      <h1 className="glow-text mt-4 font-display text-4xl font-black uppercase text-gold md:text-6xl">Crônicas Sombrias</h1>
+      <h1 className="glow-text mt-4 font-display text-4xl font-black uppercase text-gold md:text-6xl">Frontier</h1>
       <p className="mt-6 max-w-xl text-lg text-muted-foreground">
         {t.intro}
       </p>

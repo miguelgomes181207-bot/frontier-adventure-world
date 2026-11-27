@@ -36,6 +36,13 @@
       "when": 1795792331641,
       "tag": "0004_two_save_slots_new_items",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795796621944,
+      "tag": "0005_character_appearance",
+      "breakpoints": true
     }
   ]
 }

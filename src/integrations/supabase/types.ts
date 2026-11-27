@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       characters: {
         Row: {
+          appearance: Json
           class: string
           created_at: string
           gold: number
@@ -26,6 +27,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          appearance?: Json
           class: string
           created_at?: string
           gold?: number
@@ -36,6 +38,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          appearance?: Json
           class?: string
           created_at?: string
           gold?: number
@@ -64,6 +67,17 @@ export type Database = {
           }
         | {
             Args: {
+              _class: string
+              _items: string[]
+              _name: string
+              _race: string
+              _slot: number
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _appearance: Json
               _class: string
               _items: string[]
               _name: string

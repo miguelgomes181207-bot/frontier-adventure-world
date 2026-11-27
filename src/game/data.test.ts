@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cartTotal, RACES, STARTING_GOLD } from "./data";
+import { cartTotal, CLASSES, RACES, STARTING_GOLD } from "./data";
 
 describe("loja inicial", () => {
   it("soma os preços", () => expect(cartTotal(["espada", "couro"])).toBe(85));
@@ -20,7 +20,7 @@ const expectedRaces = [
   { id: "elfo_negro", name: "Elfo Negro", attributes: { atq: 1, def: 1, agi: 3, int: 3 }, description: "Reflexos rápidos e magia sombria, com desconfiança social." },
   { id: "quimera", name: "Quimera", attributes: { atq: 3, def: 2, agi: 2, int: 1 }, description: "Híbrido humano-animal com instinto e força, menos foco acadêmico." },
   { id: "gargula", name: "Gárgula", attributes: { atq: 2, def: 4, agi: 1, int: 1 }, description: "Corpo de pedra resistente, mas pesado e de aspecto assustador." },
-  { id: "povo_lagarto", name: "Povo-Lagarto", attributes: { atq: 2, def: 3, agi: 2, int: 1 }, description: "Couro escamoso e instinto predador, com pouca empatia social." },
+  { id: "golem", name: "Golem", attributes: { atq: 3, def: 4, agi: 0, int: 1 } },
   { id: "fada", name: "Fada", attributes: { atq: 0, def: 0, agi: 3, int: 5 }, description: "Magia inata e agilidade altíssimas, mas extremamente frágil." },
   { id: "ciborgue", name: "Ciborgue", attributes: { atq: 2, def: 3, agi: 2, int: 1 }, description: "Implantes reforçam defesa e força, mas reduzem social e dependem de energia/manutenção." },
   { id: "vampiro", name: "Vampiro", attributes: { atq: 2, def: 0, agi: 3, int: 3 }, description: "Veloz, místico e sedutor, mas com baixa resistência física." },
@@ -28,13 +28,30 @@ const expectedRaces = [
 ] as const;
 
 describe("raças", () => {
-  it("oferece exatamente as 18 raças enviadas", () => {
+  it("oferece 18 raças, com Golem no lugar do Povo-Lagarto", () => {
     expect(RACES).toHaveLength(18);
+    expect(RACES.some((r) => r.id === "povo_lagarto")).toBe(false);
   });
 
   for (const expected of expectedRaces) {
     it(`${expected.name} tem os atributos e a descrição enviados`, () => {
       expect(RACES.find((race) => race.id === expected.id)).toMatchObject(expected);
+    });
+  }
+});
+
+const expectedClasses = [
+  ["colosso", "Colosso", 5, 3, 2], ["tita_duplo", "Titã Duplo", 5, 2, 2], ["espadachim_leve", "Espadachim Leve", 2, 2, 1],
+  ["laminas_gemeas", "Lâminas Gêmeas", 2, 1, 1], ["guardiao", "Guardião", 4, 5, 2], ["ceifador_agil", "Ceifador Ágil", 3, 2, 3],
+  ["arcanista", "Arcanista", 1, 1, 5], ["lutador_marcial", "Lutador Marcial", 3, 3, 0], ["mistico_corporal", "Místico Corporal", 2, 2, 2],
+  ["alquimista_combate", "Alquimista de Combate", 1, 2, 4], ["atirador", "Atirador", 2, 1, 5], ["domador_invocador", "Domador / Invocador", 1, 2, 4],
+] as const;
+
+describe("classes", () => {
+  it("oferece exatamente as 12 classes enviadas", () => expect(CLASSES).toHaveLength(12));
+  for (const [id, name, forca, resistencia, alcance] of expectedClasses) {
+    it(`${name} tem Força ${forca}, Resistência ${resistencia}, Alcance ${alcance}`, () => {
+      expect(CLASSES.find((c) => c.id === id)).toMatchObject({ name, attributes: { forca, resistencia, alcance } });
     });
   }
 });

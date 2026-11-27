@@ -4,7 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CLASSES, ITEMS, RACE_ATTRIBUTES, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
+import { CLASS_ATTRIBUTES, CLASSES, ITEMS, RACE_ATTRIBUTES, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
 
 const characterQuery = {
   queryKey: ["character"],
@@ -130,7 +130,7 @@ function Creator() {
       )}
       {step === 1 && (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          {CLASSES.map((c) => <Choice key={c.id} active={cls === c.id} onClick={() => setCls(c.id)} title={c.name} sub={"Afinidade: " + c.weapons.map((w) => ITEMS.find((i) => i.id === w)?.name).join(", ")} desc={c.desc} />)}
+          {CLASSES.map((c) => <Choice key={c.id} active={cls === c.id} onClick={() => setCls(c.id)} title={c.name} sub={CLASS_ATTRIBUTES.map((a) => `${c.attributes[a.id]} ${a.label}`).join(" · ") + (c.weapons.length ? " — Afinidade: " + c.weapons.map((w) => ITEMS.find((i) => i.id === w)?.name).join(", ") : " — Luta desarmado")} desc={c.desc} />)}
         </div>
       )}
       {step === 2 && (
@@ -150,7 +150,7 @@ function Creator() {
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">{i.type}</div>
                   <div className="font-display">{i.name}</div>
                   <div className="text-gold">{i.price} ouro</div>
-                  {CLASSES.find((c) => c.id === cls)?.weapons.some((w) => w === i.id) && <div className="text-xs text-gold">★ Afinidade da sua classe</div>}
+                  {CLASSES.find((c) => c.id === cls)?.weapons.some((w: string) => w === i.id) && <div className="text-xs text-gold">★ Afinidade da sua classe</div>}
                 </button>
               );
             })}

@@ -87,10 +87,10 @@ export const RACES = [
     description: "Corpo de pedra resistente, mas pesado e de aspecto assustador.",
   },
   {
-    id: "povo_lagarto",
-    name: "Povo-Lagarto",
-    attributes: { atq: 2, def: 3, agi: 2, int: 1 },
-    description: "Couro escamoso e instinto predador, com pouca empatia social.",
+    id: "golem",
+    name: "Golem",
+    attributes: { atq: 3, def: 4, agi: 0, int: 1 },
+    description: "Corpo de pedra animada, muito resistente e forte, mas lento e pouco racional.",
   },
   {
     id: "fada",
@@ -118,12 +118,26 @@ export const RACES = [
   },
 ] as const;
 
-export const CLASSES = [
-  { id: "guerreiro", name: "Guerreiro", desc: "Linha de frente, aguenta golpes e devolve com aço.", weapons: ["espada", "maca", "escudo"] },
-  { id: "mago", name: "Mago", desc: "Domina feitiços proibidos a um preço alto.", weapons: ["cajado"] },
-  { id: "ladino", name: "Ladino", desc: "Ataca das sombras, rápido e letal.", weapons: ["adaga", "arco"] },
-  { id: "clerigo", name: "Clérigo", desc: "Cura aliados e queima mortos-vivos com luz.", weapons: ["maca", "escudo"] },
+export const CLASS_ATTRIBUTES = [
+  { id: "forca", label: "Força" },
+  { id: "resistencia", label: "Resistência" },
+  { id: "alcance", label: "Alcance" },
 ] as const;
+
+export const CLASSES = [
+  { id: "colosso", name: "Colosso", attributes: { forca: 5, resistencia: 3, alcance: 2 }, desc: "Golpes pesados e amplos com armas de duas mãos, priorizando impacto bruto.", weapons: ["maca", "espada"] },
+  { id: "tita_duplo", name: "Titã Duplo", attributes: { forca: 5, resistencia: 2, alcance: 2 }, desc: "Ataques devastadores com duas armas pesadas, exigindo enorme potência física e menos guarda.", weapons: ["maca", "espada"] },
+  { id: "espadachim_leve", name: "Espadachim Leve", attributes: { forca: 2, resistencia: 2, alcance: 1 }, desc: "Combate ágil e preciso de curta distância com armas leves e fáceis de manusear.", weapons: ["espada", "adaga"] },
+  { id: "laminas_gemeas", name: "Lâminas Gêmeas", attributes: { forca: 2, resistencia: 1, alcance: 1 }, desc: "Sequências rápidas de golpes próximos com dupla empunhadura, porém com menor proteção.", weapons: ["adaga", "espada"] },
+  { id: "guardiao", name: "Guardião", attributes: { forca: 4, resistencia: 5, alcance: 2 }, desc: "Linha de frente inabalável que combina peso ofensivo e defesa máxima.", weapons: ["escudo", "maca", "espada"] },
+  { id: "ceifador_agil", name: "Ceifador Ágil", attributes: { forca: 3, resistencia: 2, alcance: 3 }, desc: "Usa armas longas e leves (como lanças ou foices) para manter distância sem perder mobilidade.", weapons: ["cajado", "espada"] },
+  { id: "arcanista", name: "Arcanista", attributes: { forca: 1, resistencia: 1, alcance: 5 }, desc: "Canaliza feitiços à distância com o cajado, compensando a baixa resistência física.", weapons: ["cajado"] },
+  { id: "lutador_marcial", name: "Lutador Marcial", attributes: { forca: 3, resistencia: 3, alcance: 0 }, desc: "Corpo a corpo puro com socos, chutes e bloqueios a queima-roupa.", weapons: [] },
+  { id: "mistico_corporal", name: "Místico Corporal", attributes: { forca: 2, resistencia: 2, alcance: 2 }, desc: "Combina artes marciais com descargas ou projeções mágicas curtas.", weapons: ["cajado"] },
+  { id: "alquimista_combate", name: "Alquimista de Combate", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Lança frascos explosivos, corrosivos ou de efeito em área a média/longa distância.", weapons: ["adaga"] },
+  { id: "atirador", name: "Atirador", attributes: { forca: 2, resistencia: 1, alcance: 5 }, desc: "Especialista em atingir alvos distantes com precisão, mantendo-se afastado do perigo.", weapons: ["arco"] },
+  { id: "domador_invocador", name: "Domador / Invocador", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Coordena aliados ou criaturas à distância enquanto mantém posição segura.", weapons: ["cajado"] },
+] as const satisfies readonly { weapons: readonly string[] }[];
 
 export const ITEMS = [
   { id: "capuz", name: "Capuz de Lã", type: "Roupa", price: 15 },

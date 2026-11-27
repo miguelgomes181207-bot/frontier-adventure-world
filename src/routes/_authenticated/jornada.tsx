@@ -1,10 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CLASS_ATTRIBUTES, CLASSES, ITEMS, RACE_ATTRIBUTES, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
+import { KingdomView } from "@/game/kingdom-view";
 
 const SLOTS = [1, 2] as const;
 
@@ -21,9 +22,9 @@ export const Route = createFileRoute("/_authenticated/jornada")({
   head: () => ({
     meta: [
       { title: "Sua jornada — Frontier" },
-      { name: "description", content: "Crie e equipe seu herói." },
+      { name: "description", content: "Crie seu herói e explore as ruas do reino de Aethelgard em Frontier." },
       { property: "og:title", content: "Sua jornada — Frontier" },
-      { property: "og:description", content: "Crie e equipe seu herói." },
+      { property: "og:description", content: "Crie seu herói e explore as ruas do reino de Aethelgard em Frontier." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -70,25 +71,7 @@ function Jornada() {
   if (slot !== null) {
     const hero = saves.find((h) => h.slot === slot);
     if (!hero) return <Shell><Creator slot={slot} onBack={() => navigate({ to: "/" })} /></Shell>;
-    const race = RACES.find((r) => r.id === hero.race);
-    const cls = CLASSES.find((c) => c.id === hero.class);
-    return (
-      <Shell lab={false}>
-        <Button asChild variant="outline" size="sm" className="mb-6"><Link to="/">← Voltar à tela inicial</Link></Button>
-        <div className="rounded border bg-card p-8">
-          <p className="font-display text-sm tracking-widest text-muted-foreground">SEU HERÓI · SAVE {slot}</p>
-          <h1 className="mt-2 font-display text-4xl text-gold">{hero.name}</h1>
-          <p className="mt-1 text-lg">{race?.name ?? hero.race} · {cls?.name ?? hero.class}</p>
-          <p className="mt-6">Ouro guardado: <strong className="text-gold">{hero.gold}</strong></p>
-          <p className="mt-4 font-display text-sm tracking-widest text-muted-foreground">EQUIPAMENTO</p>
-          <ul className="mt-2 list-disc pl-5">
-            {hero.items.length === 0 && <li>Nada além da roupa do corpo.</li>}
-            {hero.items.map((id) => <li key={id}>{ITEMS.find((i) => i.id === id)?.name ?? id}</li>)}
-          </ul>
-          <p className="mt-8 text-muted-foreground">O mundo ainda está sendo forjado. Em breve: modo solo e multiplayer.</p>
-        </div>
-      </Shell>
-    );
+    return <KingdomView key={slot} hero={hero} />;
   }
 
   return (

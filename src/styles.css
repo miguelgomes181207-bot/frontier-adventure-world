@@ -199,3 +199,28 @@
 @utility animate-lab-pulse { animation: lab-pulse 3.5s ease-in-out infinite; }
 @keyframes lab-scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
 @utility animate-lab-scan { animation: lab-scan 4s linear infinite; }
+
+/* The realm's UI and canvas share semantic palette tokens. */
+.realm {
+  --background: oklch(0.19 0.015 155);
+  --foreground: oklch(0.93 0.022 90);
+  --muted-foreground: oklch(0.72 0.025 120);
+  --card: oklch(0.23 0.02 155);
+  --border: oklch(0.39 0.025 155);
+  --accent: oklch(0.32 0.035 155);
+  --accent-foreground: oklch(0.95 0.02 90);
+  --primary: oklch(0.72 0.09 85);
+  --primary-foreground: oklch(0.19 0.015 155);
+  --gold: oklch(0.82 0.095 85);
+  --ring: oklch(0.82 0.095 85);
+  --scene-hero: oklch(0.56 0.12 205);
+  --scene-skin: oklch(0.85 0.06 65);
+  --scene-ink: oklch(0.2 0.015 155);
+  --scene-marker: oklch(0.83 0.13 85);
+  --scene-light: oklch(0.95 0.02 90);
+  color: var(--foreground);
+}
+.realm canvas { display: block; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-lab-pulse, .animate-lab-scan { animation: none; }
+}

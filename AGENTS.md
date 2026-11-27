@@ -32,3 +32,5 @@ use the editor.
 ## Game rules
 - Characters are keyed by (user_id, slot), max 2 slots; creation runs once per slot via the `create_character` SQL function, which re-validates race, class, item prices and starting gold; clients have no insert/update grant on `characters` so gold can't be forged. Keep item prices in `src/game/data.ts` and that function in sync.
 - Player settings (volumes, language) live in browser storage via src/game/settings.ts; they are device preferences, not game data.
+- Load the Phaser kingdom engine only through a browser-side dynamic import; its canvas, pathfinding grid and collision corridors use the map model's logical coordinates so SSR remains browser-safe and navigation is testable.
+- Exploration positions and visited locations are session-only until authenticated world-progress persistence is implemented; never write game currency from the exploration client.

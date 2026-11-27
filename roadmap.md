@@ -6,3 +6,4 @@
 - [x] Menu inicial com Jogar e Configurações (volumes, idioma)
 - [ ] Traduzir saves, criação, raças, classes e itens para EN/ES
 - [ ] Depois: mapa 2D modo solo, multiplayer
+- [x] Exploração inicial de Aethelgard baseada nas imagens: movimento, caminhos, conversas, inventário e atlas

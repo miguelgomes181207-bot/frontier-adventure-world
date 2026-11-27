@@ -2,4 +2,5 @@
 - [ ] Contas de jogador + criação (raça, classe) + loja inicial, salvo uma única vez
 - [x] Raças com vantagens/desvantagens, classes com armas preferidas
 - [x] 18 raças enviadas pelo jogador, com descrições e atributos ATQ/DEF/AGI/INT
+- [x] Novos itens/preços, 120 de ouro, 2 saves com apagar, tela inicial de laboratório
 - [ ] Depois: mapa 2D modo solo, multiplayer

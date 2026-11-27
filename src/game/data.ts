@@ -1,4 +1,4 @@
-export const STARTING_GOLD = 100;
+export const STARTING_GOLD = 120;
 
 export const RACE_ATTRIBUTES = [
   { id: "atq", label: "ATQ" },
@@ -125,32 +125,39 @@ export const CLASS_ATTRIBUTES = [
 ] as const;
 
 export const CLASSES = [
-  { id: "colosso", name: "Colosso", attributes: { forca: 5, resistencia: 3, alcance: 2 }, desc: "Golpes pesados e amplos com armas de duas mãos, priorizando impacto bruto.", weapons: ["maca", "espada"] },
-  { id: "tita_duplo", name: "Titã Duplo", attributes: { forca: 5, resistencia: 2, alcance: 2 }, desc: "Ataques devastadores com duas armas pesadas, exigindo enorme potência física e menos guarda.", weapons: ["maca", "espada"] },
+  { id: "colosso", name: "Colosso", attributes: { forca: 5, resistencia: 3, alcance: 2 }, desc: "Golpes pesados e amplos com armas de duas mãos, priorizando impacto bruto.", weapons: ["espadao", "machado"] },
+  { id: "tita_duplo", name: "Titã Duplo", attributes: { forca: 5, resistencia: 2, alcance: 2 }, desc: "Ataques devastadores com duas armas pesadas, exigindo enorme potência física e menos guarda.", weapons: ["espadao", "machado"] },
   { id: "espadachim_leve", name: "Espadachim Leve", attributes: { forca: 2, resistencia: 2, alcance: 1 }, desc: "Combate ágil e preciso de curta distância com armas leves e fáceis de manusear.", weapons: ["espada", "adaga"] },
   { id: "laminas_gemeas", name: "Lâminas Gêmeas", attributes: { forca: 2, resistencia: 1, alcance: 1 }, desc: "Sequências rápidas de golpes próximos com dupla empunhadura, porém com menor proteção.", weapons: ["adaga", "espada"] },
-  { id: "guardiao", name: "Guardião", attributes: { forca: 4, resistencia: 5, alcance: 2 }, desc: "Linha de frente inabalável que combina peso ofensivo e defesa máxima.", weapons: ["escudo", "maca", "espada"] },
-  { id: "ceifador_agil", name: "Ceifador Ágil", attributes: { forca: 3, resistencia: 2, alcance: 3 }, desc: "Usa armas longas e leves (como lanças ou foices) para manter distância sem perder mobilidade.", weapons: ["cajado", "espada"] },
-  { id: "arcanista", name: "Arcanista", attributes: { forca: 1, resistencia: 1, alcance: 5 }, desc: "Canaliza feitiços à distância com o cajado, compensando a baixa resistência física.", weapons: ["cajado"] },
-  { id: "lutador_marcial", name: "Lutador Marcial", attributes: { forca: 3, resistencia: 3, alcance: 0 }, desc: "Corpo a corpo puro com socos, chutes e bloqueios a queima-roupa.", weapons: [] },
-  { id: "mistico_corporal", name: "Místico Corporal", attributes: { forca: 2, resistencia: 2, alcance: 2 }, desc: "Combina artes marciais com descargas ou projeções mágicas curtas.", weapons: ["cajado"] },
-  { id: "alquimista_combate", name: "Alquimista de Combate", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Lança frascos explosivos, corrosivos ou de efeito em área a média/longa distância.", weapons: ["adaga"] },
+  { id: "guardiao", name: "Guardião", attributes: { forca: 4, resistencia: 5, alcance: 2 }, desc: "Linha de frente inabalável que combina peso ofensivo e defesa máxima.", weapons: ["escudo", "peitoral", "machado"] },
+  { id: "ceifador_agil", name: "Ceifador Ágil", attributes: { forca: 3, resistencia: 2, alcance: 3 }, desc: "Usa armas longas e leves (como lanças ou foices) para manter distância sem perder mobilidade.", weapons: ["lanca"] },
+  { id: "arcanista", name: "Arcanista", attributes: { forca: 1, resistencia: 1, alcance: 5 }, desc: "Canaliza feitiços à distância com o cajado, compensando a baixa resistência física.", weapons: ["cajado", "pocao_mana"] },
+  { id: "lutador_marcial", name: "Lutador Marcial", attributes: { forca: 3, resistencia: 3, alcance: 0 }, desc: "Corpo a corpo puro com socos, chutes e bloqueios a queima-roupa.", weapons: ["manoplas"] },
+  { id: "mistico_corporal", name: "Místico Corporal", attributes: { forca: 2, resistencia: 2, alcance: 2 }, desc: "Combina artes marciais com descargas ou projeções mágicas curtas.", weapons: ["manoplas", "cajado"] },
+  { id: "alquimista_combate", name: "Alquimista de Combate", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Lança frascos explosivos, corrosivos ou de efeito em área a média/longa distância.", weapons: ["oleo", "acido"] },
   { id: "atirador", name: "Atirador", attributes: { forca: 2, resistencia: 1, alcance: 5 }, desc: "Especialista em atingir alvos distantes com precisão, mantendo-se afastado do perigo.", weapons: ["arco"] },
-  { id: "domador_invocador", name: "Domador / Invocador", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Coordena aliados ou criaturas à distância enquanto mantém posição segura.", weapons: ["cajado"] },
+  { id: "domador_invocador", name: "Domador / Invocador", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Coordena aliados ou criaturas à distância enquanto mantém posição segura.", weapons: ["totem"] },
 ] as const;
 
 export const ITEMS = [
-  { id: "capuz", name: "Capuz de Lã", type: "Roupa", price: 15 },
-  { id: "tunica", name: "Túnica de Viajante", type: "Roupa", price: 20 },
-  { id: "botas", name: "Botas Gastas", type: "Roupa", price: 10 },
-  { id: "couro", name: "Armadura de Couro", type: "Armadura", price: 40 },
-  { id: "malha", name: "Cota de Malha", type: "Armadura", price: 70 },
-  { id: "escudo", name: "Escudo de Madeira", type: "Armadura", price: 35 },
-  { id: "adaga", name: "Adaga Enferrujada", type: "Arma", price: 25 },
-  { id: "espada", name: "Espada Curta", type: "Arma", price: 45 },
-  { id: "maca", name: "Maça de Ferro", type: "Arma", price: 40 },
-  { id: "cajado", name: "Cajado de Freixo", type: "Arma", price: 40 },
-  { id: "arco", name: "Arco Curto", type: "Arma", price: 50 },
+  { id: "espadao", name: "Espadão de Ferro Bruto", type: "Arma", price: 60, bonus: "+1 Força", desc: "Arma grande e pesada de duas mãos que aumenta o impacto dos golpes físicos." },
+  { id: "machado", name: "Machado de Lenhador Reforçado", type: "Arma", price: 55, bonus: "+1 Força", desc: "Arma grande de corte bruto ideal para ataques pesados de curta distância." },
+  { id: "adaga", name: "Adaga de Aço Simples", type: "Arma", price: 30, bonus: "+1 Força", desc: "Arma pequena, leve e rápida; pode ser usada em par para ataques sequenciais." },
+  { id: "espada", name: "Espada Curta de Treino", type: "Arma", price: 35, bonus: "+1 Força", desc: "Lâmina equilibrada de uma mão para golpes rápidos e precisos." },
+  { id: "lanca", name: "Lança de Madeira com Ponta de Ferro", type: "Arma", price: 50, bonus: "+1 Alcance", desc: "Arma longa e leve que permite atingir inimigos mantendo distância segura." },
+  { id: "cajado", name: "Cajado de Carvalho Entalhado", type: "Arma", price: 50, bonus: "+1 Alcance", desc: "Catalisador básico de madeira que canaliza e projeta magias à distância." },
+  { id: "arco", name: "Arco Curto de Caça", type: "Arma", price: 55, bonus: "+1 Alcance", desc: "Arma de longo alcance leve e prática para disparos rápidos." },
+  { id: "manoplas", name: "Manoplas de Couro Batido", type: "Arma", price: 35, bonus: "+1 Força", desc: "Proteção reforçada para os punhos que aumenta o impacto de golpes desarmados ou místicos." },
+  { id: "totem", name: "Totem de Osso / Apito de Comando", type: "Foco", price: 45, bonus: "+1 Alcance", desc: "Foco de invocação que amplia a distância de controle sobre companheiros e criaturas." },
+  { id: "escudo", name: "Escudo de Madeira Redondo", type: "Escudo", price: 40, bonus: "+1 Resistência", desc: "Escudo leve empunhado em uma mão para bloquear ataques diretos." },
+  { id: "tunica", name: "Túnica Acolchoada", type: "Armadura", price: 35, bonus: "+1 Resistência", desc: "Veste leve com camadas de tecido grosso que oferece proteção básica sem atrapalhar movimentos." },
+  { id: "gibao", name: "Gibão de Couro Curtido", type: "Armadura", price: 55, bonus: "+1 Resistência", desc: "Armadura média resistente e flexível para combates dinâmicos." },
+  { id: "peitoral", name: "Peitoral de Ferro Simples", type: "Armadura", price: 80, bonus: "+2 Resistência", desc: "Armadura pesada de metal que absorve grande parte do dano físico recebido." },
+  { id: "pocao_vida", name: "Poção de Vida Menor", type: "Consumível", price: 20, bonus: "", desc: "Líquido avermelhado de uso único que recupera uma pequena quantidade de vida durante o combate." },
+  { id: "pocao_mana", name: "Poção de Energia / Mana Menor", type: "Consumível", price: 20, bonus: "", desc: "Tônico azulado de uso único que restaura energia para habilidades especiais ou magias." },
+  { id: "oleo", name: "Frasco de Óleo Inflamável", type: "Consumível", price: 25, bonus: "", desc: "Recipiente arremessável que explode em chamas ao atingir o alvo, causando dano em pequena área." },
+  { id: "acido", name: "Frasco de Ácido Fraco", type: "Consumível", price: 30, bonus: "", desc: "Frasco corrosivo de arremesso que danifica a proteção do inimigo, reduzindo sua resistência temporariamente." },
+  { id: "antidoto", name: "Antídoto Básico", type: "Consumível", price: 15, bonus: "", desc: "Solução herbal de uso único que neutraliza venenos fracos e toxinas iniciais." },
 ] as const;
 
 export function cartTotal(ids: readonly string[]) {

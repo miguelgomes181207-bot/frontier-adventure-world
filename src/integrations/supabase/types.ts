@@ -22,6 +22,7 @@ export type Database = {
           items: string[]
           name: string
           race: string
+          slot: number
           user_id: string
         }
         Insert: {
@@ -31,6 +32,7 @@ export type Database = {
           items?: string[]
           name: string
           race: string
+          slot?: number
           user_id: string
         }
         Update: {
@@ -40,6 +42,7 @@ export type Database = {
           items?: string[]
           name?: string
           race?: string
+          slot?: number
           user_id?: string
         }
         Relationships: []
@@ -49,10 +52,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      create_character: {
-        Args: { _class: string; _items: string[]; _name: string; _race: string }
-        Returns: undefined
-      }
+      create_character:
+        | {
+            Args: {
+              _class: string
+              _items: string[]
+              _name: string
+              _race: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _class: string
+              _items: string[]
+              _name: string
+              _race: string
+              _slot: number
+            }
+            Returns: undefined
+          }
     }
     Enums: {
       [_ in never]: never

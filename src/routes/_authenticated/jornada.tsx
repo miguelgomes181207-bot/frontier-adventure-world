@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CLASS_ATTRIBUTES, CLASSES, ITEMS, RACE_ATTRIBUTES, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
 
-const characterQuery = {
-  queryKey: ["character"],
+const SLOTS = [1, 2] as const;
+
+const charactersQuery = {
+  queryKey: ["characters"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("characters").select("*").maybeSingle();
+    const { data, error } = await supabase.from("characters").select("*").order("slot");
     if (error) throw error;
     return data;
   },
@@ -26,11 +28,11 @@ export const Route = createFileRoute("/_authenticated/jornada")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(characterQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(charactersQuery),
   component: Jornada,
 });
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, lab = true }: { children: React.ReactNode; lab?: boolean }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   async function sair() {
@@ -40,39 +42,102 @@ function Shell({ children }: { children: React.ReactNode }) {
     navigate({ to: "/auth", replace: true });
   }
   return (
-    <main className="mx-auto min-h-screen max-w-5xl px-6 py-10">
+    <main className={`min-h-screen ${lab ? "lab" : ""}`}>
+      <div className="mx-auto max-w-5xl px-6 py-10">
       <header className="mb-10 flex items-center justify-between">
         <span className="font-display text-xl text-gold">Crônicas Sombrias</span>
         <Button variant="ghost" size="sm" onClick={sair}>Sair</Button>
       </header>
       {children}
+      </div>
     </main>
   );
 }
 
 function Jornada() {
-  const { data: hero } = useSuspenseQuery(characterQuery);
-  if (hero) {
+  const { data: saves } = useSuspenseQuery(charactersQuery);
+  const [slot, setSlot] = useState<number | null>(null);
+  const qc = useQueryClient();
+  const remove = useMutation({
+    mutationFn: async (n: number) => {
+      const { error } = await supabase.from("characters").delete().eq("slot", n);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["characters"] }),
+  });
+
+  if (slot !== null) {
+    const hero = saves.find((h) => h.slot === slot);
+    if (!hero) return <Shell><Creator slot={slot} onBack={() => setSlot(null)} /></Shell>;
     const race = RACES.find((r) => r.id === hero.race);
     const cls = CLASSES.find((c) => c.id === hero.class);
     return (
-      <Shell>
+      <Shell lab={false}>
+        <Button variant="outline" size="sm" className="mb-6" onClick={() => setSlot(null)}>← Voltar aos saves</Button>
         <div className="rounded border bg-card p-8">
-          <p className="font-display text-sm tracking-widest text-muted-foreground">SEU HERÓI</p>
+          <p className="font-display text-sm tracking-widest text-muted-foreground">SEU HERÓI · SAVE {slot}</p>
           <h1 className="mt-2 font-display text-4xl text-gold">{hero.name}</h1>
-          <p className="mt-1 text-lg">{race?.name} · {cls?.name}</p>
+          <p className="mt-1 text-lg">{race?.name ?? hero.race} · {cls?.name ?? hero.class}</p>
           <p className="mt-6">Ouro guardado: <strong className="text-gold">{hero.gold}</strong></p>
           <p className="mt-4 font-display text-sm tracking-widest text-muted-foreground">EQUIPAMENTO</p>
           <ul className="mt-2 list-disc pl-5">
             {hero.items.length === 0 && <li>Nada além da roupa do corpo.</li>}
-            {hero.items.map((id) => <li key={id}>{ITEMS.find((i) => i.id === id)?.name}</li>)}
+            {hero.items.map((id) => <li key={id}>{ITEMS.find((i) => i.id === id)?.name ?? id}</li>)}
           </ul>
           <p className="mt-8 text-muted-foreground">O mundo ainda está sendo forjado. Em breve: modo solo e multiplayer.</p>
         </div>
       </Shell>
     );
   }
-  return <Shell><Creator /></Shell>;
+
+  return (
+    <Shell>
+      <p className="font-sans text-sm tracking-[0.3em] text-muted-foreground">CÂPSULAS DE CRIAÇÃO</p>
+      <h1 className="glow-text mt-2 font-display text-3xl uppercase text-gold md:text-4xl">Escolha um save</h1>
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        {SLOTS.map((n) => {
+          const hero = saves.find((h) => h.slot === n);
+          const race = hero && RACES.find((r) => r.id === hero.race);
+          const cls = hero && CLASSES.find((c) => c.id === hero.class);
+          return (
+            <div key={n} className="flex flex-col overflow-hidden rounded border bg-card">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 border-b bg-accent/40 p-4">
+                <div className="min-w-0 text-sm">
+                  <div className="font-display text-xs tracking-widest text-muted-foreground">SAVE {n}</div>
+                  {hero ? (
+                    <>
+                      <div className="truncate font-display text-lg text-gold">{hero.name}</div>
+                      <div className="text-muted-foreground">{race?.name ?? hero.race} · {cls?.name ?? hero.class} · {hero.gold} ouro</div>
+                    </>
+                  ) : (
+                    <div className="text-muted-foreground">Cápsula vazia</div>
+                  )}
+                </div>
+                {hero && (
+                  <Button variant="destructive" size="sm" className="shrink-0" disabled={remove.isPending}
+                    onClick={() => { if (confirm(`Apagar o save ${n} (${hero.name})? Isso não pode ser desfeito.`)) remove.mutate(n); }}>
+                    Apagar
+                  </Button>
+                )}
+              </div>
+              <button type="button" onClick={() => setSlot(n)}
+                className="grid min-h-48 grow place-items-center p-6 text-center transition-colors hover:bg-accent/60">
+                {hero ? (
+                  <span className="font-display tracking-widest text-gold">CONTINUAR JORNADA →</span>
+                ) : (
+                  <span>
+                    <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full border border-dashed border-primary text-3xl text-gold">+</span>
+                    <span className="font-display tracking-widest">CRIAR NOVO SER</span>
+                  </span>
+                )}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      {remove.error && <p className="mt-4 text-destructive">Não foi possível apagar o save. Tente novamente.</p>}
+    </Shell>
+  );
 }
 
 function Choice({ active, onClick, title, sub, desc }: { active: boolean; onClick: () => void; title: string; sub?: string; desc: string }) {
@@ -86,7 +151,7 @@ function Choice({ active, onClick, title, sub, desc }: { active: boolean; onClic
   );
 }
 
-function Creator() {
+function Creator({ slot, onBack }: { slot: number; onBack: () => void }) {
   const qc = useQueryClient();
   const [step, setStep] = useState(0);
   const [race, setRace] = useState("");
@@ -98,21 +163,21 @@ function Creator() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("create_character", { _name: name, _race: race, _class: cls, _items: cart });
+      const { error } = await supabase.rpc("create_character", { _slot: slot, _name: name, _race: race, _class: cls, _items: cart });
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["character"] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["characters"] }),
   });
 
   const toggle = (id: string, price: number) =>
     setCart((c) => (c.includes(id) ? c.filter((x) => x !== id) : price <= left ? [...c, id] : c));
 
-  const titles = ["Escolha sua raça", "Escolha sua classe", "Loja do Ferreiro"];
+  const titles = ["Escolha sua raça", "Escolha sua classe", "Loja de Suprimentos"];
   return (
     <section>
-      <p className="font-display text-sm tracking-widest text-muted-foreground">PASSO {step + 1} DE 3</p>
+      <p className="font-display text-sm tracking-widest text-muted-foreground">SAVE {slot} · PASSO {step + 1} DE 3</p>
       <h1 className="mt-2 font-display text-4xl text-gold">{titles[step]}</h1>
-      <p className="mt-2 text-muted-foreground">Esta escolha é feita uma única vez. Pense bem.</p>
+      <p className="mt-2 text-muted-foreground">Esta escolha é feita uma única vez para este save. Pense bem.</p>
 
       {step === 0 && (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -149,7 +214,8 @@ function Creator() {
                   className={`rounded border p-4 text-left disabled:opacity-40 ${inCart ? "border-gold bg-accent" : "bg-card hover:bg-accent/60"}`}>
                   <div className="text-xs uppercase tracking-widest text-muted-foreground">{i.type}</div>
                   <div className="font-display">{i.name}</div>
-                  <div className="text-gold">{i.price} ouro</div>
+                  <div className="text-gold">{i.price} ouro{i.bonus && ` · ${i.bonus}`}</div>
+                  <div className="mt-1 text-xs text-muted-foreground">{i.desc}</div>
                   {CLASSES.find((c) => c.id === cls)?.weapons.some((w: string) => w === i.id) && <div className="text-xs text-gold">★ Afinidade da sua classe</div>}
                 </button>
               );
@@ -160,7 +226,7 @@ function Creator() {
       )}
 
       <div className="mt-10 flex gap-3">
-        {step > 0 && <Button variant="outline" onClick={() => setStep(step - 1)}>Voltar</Button>}
+        <Button variant="outline" onClick={() => (step > 0 ? setStep(step - 1) : onBack())}>Voltar</Button>
         {step < 2 ? (
           <Button disabled={step === 0 ? !race : !cls} onClick={() => setStep(step + 1)}>Continuar</Button>
         ) : (

@@ -13,6 +13,8 @@
   --font-display: "Cinzel", serif;
   --font-sans: "EB Garamond", serif;
   --color-gold: var(--gold);
+  --font-tech: "Orbitron", sans-serif;
+  --font-mono-tech: "Share Tech Mono", monospace;
 }
 
 @custom-variant dark (&:is(.dark *));
@@ -161,3 +163,39 @@
     color: var(--color-foreground);
   }
 }
+
+/* Laboratório: tela inicial, saves e criação (antes de entrar no reino) */
+.lab {
+  --background: oklch(0.14 0.03 250);
+  --foreground: oklch(0.93 0.03 220);
+  --card: oklch(0.19 0.045 245 / 0.75);
+  --card-foreground: oklch(0.93 0.03 220);
+  --muted-foreground: oklch(0.7 0.05 225);
+  --accent: oklch(0.3 0.08 235 / 0.7);
+  --accent-foreground: oklch(0.95 0.03 210);
+  --primary: oklch(0.78 0.14 215);
+  --primary-foreground: oklch(0.15 0.04 250);
+  --border: oklch(0.55 0.12 225 / 0.45);
+  --input: oklch(0.45 0.1 230 / 0.6);
+  --ring: oklch(0.78 0.14 215);
+  --gold: oklch(0.82 0.13 210);
+  --font-display: var(--font-tech);
+  --font-sans: var(--font-mono-tech);
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono-tech);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, oklch(0.4 0.12 230 / 0.35), transparent 60%),
+    linear-gradient(oklch(0.6 0.12 225 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.6 0.12 225 / 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+.lab .font-display { font-family: var(--font-tech); }
+.lab .font-sans { font-family: var(--font-mono-tech); }
+
+@utility glow-text { text-shadow: 0 0 18px oklch(0.78 0.14 215 / 0.6); }
+
+@keyframes lab-pulse { 0%, 100% { opacity: 0.55; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
+@utility animate-lab-pulse { animation: lab-pulse 3.5s ease-in-out infinite; }
+@keyframes lab-scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+@utility animate-lab-scan { animation: lab-scan 4s linear infinite; }

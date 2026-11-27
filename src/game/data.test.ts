@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cartTotal, CLASSES, RACES, STARTING_GOLD } from "./data";
+import { cartTotal, CLASSES, ITEMS, RACES, STARTING_GOLD } from "./data";
 
 describe("loja inicial", () => {
-  it("soma os preços", () => expect(cartTotal(["espada", "couro"])).toBe(85));
-  it("ouro inicial é 100", () => expect(STARTING_GOLD).toBe(100));
+  it("soma os preços", () => expect(cartTotal(["espadao", "peitoral"])).toBe(140));
+  it("ouro inicial é 120", () => expect(STARTING_GOLD).toBe(120));
+  const prices = { espadao: 60, machado: 55, adaga: 30, espada: 35, lanca: 50, cajado: 50, arco: 55, manoplas: 35, totem: 45, escudo: 40, tunica: 35, gibao: 55, peitoral: 80, pocao_vida: 20, pocao_mana: 20, oleo: 25, acido: 30, antidoto: 15 };
+  it("tem os 18 itens com os preços enviados", () => {
+    expect(Object.fromEntries(ITEMS.map((i) => [i.id, i.price]))).toEqual(prices);
+  });
 });
 
 const expectedRaces = [

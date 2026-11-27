@@ -3,4 +3,6 @@
 - [x] Raças com vantagens/desvantagens, classes com armas preferidas
 - [x] 18 raças enviadas pelo jogador, com descrições e atributos ATQ/DEF/AGI/INT
 - [x] Novos itens/preços, 120 de ouro, 2 saves com apagar, tela inicial de laboratório
+- [x] Menu inicial com Jogar e Configurações (volumes, idioma)
+- [ ] Traduzir saves, criação, raças, classes e itens para EN/ES
 - [ ] Depois: mapa 2D modo solo, multiplayer

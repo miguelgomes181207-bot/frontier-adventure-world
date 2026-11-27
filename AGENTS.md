@@ -31,3 +31,4 @@ use the editor.
 
 ## Game rules
 - Characters are keyed by (user_id, slot), max 2 slots; creation runs once per slot via the `create_character` SQL function, which re-validates race, class, item prices and starting gold; clients have no insert/update grant on `characters` so gold can't be forged. Keep item prices in `src/game/data.ts` and that function in sync.
+- Player settings (volumes, language) live in browser storage via src/game/settings.ts; they are device preferences, not game data.

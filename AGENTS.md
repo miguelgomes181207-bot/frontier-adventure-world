@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Game rules
+- Character creation runs once via the `create_character` SQL function, which re-validates race, class, item prices and starting gold; clients have no insert/update grant on `characters` so gold can't be forged. Keep item prices in `src/game/data.ts` and that function in sync.

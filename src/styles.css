@@ -221,6 +221,23 @@
   color: var(--foreground);
 }
 .realm canvas { display: block; }
+.character-chamber {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-color: var(--background);
+}
+.character-chamber::after {
+  content: "";
+  position: absolute;
+  bottom: 24px;
+  width: 160px;
+  height: 28px;
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  box-shadow: 0 0 16px var(--border);
+  pointer-events: none;
+}
+svg[shape-rendering="crispEdges"] { image-rendering: pixelated; }
 @media (prefers-reduced-motion: reduce) {
   .animate-lab-pulse, .animate-lab-scan { animation: none; }
 }

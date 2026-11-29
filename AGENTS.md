@@ -34,3 +34,4 @@ use the editor.
 - Player settings (volumes, language) live in browser storage via src/game/settings.ts; they are device preferences, not game data.
 - Load the Phaser kingdom engine only through a browser-side dynamic import; its canvas, pathfinding grid and collision corridors use the map model's logical coordinates so SSR remains browser-safe and navigation is testable.
 - Exploration positions and visited locations are session-only until authenticated world-progress persistence is implemented; never write game currency from the exploration client.
+- Appearance is cosmetic JSON validated by create_character; keep race palettes and style bounds in appearance.ts and SQL aligned, and use sprite-model.ts for both SVG previews and Phaser to render the same saved layers without importing React into the engine.

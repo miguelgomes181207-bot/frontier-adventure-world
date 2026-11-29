@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CLASS_ATTRIBUTES, CLASSES, ITEMS, RACE_ATTRIBUTES, RACES, STARTING_GOLD, cartTotal } from "@/game/data";
 import { KingdomView } from "@/game/kingdom-view";
+import { AppearanceEditor } from "@/game/appearance-editor";
+import { defaultAppearance, normalizeAppearance, type Appearance } from "@/game/appearance";
+import { CharacterSprite } from "@/game/character-sprite";
 
 const SLOTS = [1, 2] as const;
 
@@ -107,7 +110,7 @@ function Jornada() {
               <button type="button" onClick={() => setSlot(n)}
                 className="grid min-h-48 grow place-items-center p-6 text-center transition-colors hover:bg-accent/60">
                 {hero ? (
-                  <span className="font-display tracking-widest text-gold">CONTINUAR JORNADA →</span>
+                  <span className="flex flex-col items-center gap-3"><CharacterSprite race={hero.race} appearance={normalizeAppearance(hero.race, hero.appearance)} scale={3} /><span className="font-display tracking-widest text-gold">CONTINUAR JORNADA →</span></span>
                 ) : (
                   <span>
                     <span className="mx-auto mb-3 grid size-14 place-items-center rounded-full border border-dashed border-primary text-3xl text-gold">+</span>
@@ -142,12 +145,13 @@ function Creator({ slot, onBack }: { slot: number; onBack: () => void }) {
   const [cls, setCls] = useState("");
   const [name, setName] = useState("");
   const [cart, setCart] = useState<string[]>([]);
+  const [appearance, setAppearance] = useState<Appearance>(() => defaultAppearance("humano"));
   const spent = cartTotal(cart);
   const left = STARTING_GOLD - spent;
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.rpc("create_character", { _slot: slot, _name: name, _race: race, _class: cls, _items: cart });
+      const { error } = await supabase.rpc("create_character", { _slot: slot, _name: name, _race: race, _class: cls, _items: cart, _appearance: { ...normalizeAppearance(race, appearance) } });
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["characters"] }),
@@ -156,11 +160,11 @@ function Creator({ slot, onBack }: { slot: number; onBack: () => void }) {
   const toggle = (id: string, price: number) =>
     setCart((c) => (c.includes(id) ? c.filter((x) => x !== id) : price <= left ? [...c, id] : c));
 
-  const titles = ["Escolha sua raça", "Escolha sua classe", "Loja de Suprimentos"];
+  const titles = ["Escolha sua raça", "Escolha sua classe", "Crie sua aparência", "Loja de Suprimentos"];
   return (
     <section>
-      <p className="font-display text-sm tracking-widest text-muted-foreground">SAVE {slot} · PASSO {step + 1} DE 3</p>
-      <h1 className="mt-2 font-display text-4xl text-gold">{titles[step]}</h1>
+      <p className="font-display text-sm tracking-widest text-muted-foreground">SAVE {slot} · PASSO {step + 1} DE 4</p>
+      <h1 className="mt-2 font-display text-3xl text-gold sm:text-4xl">{titles[step]}</h1>
       <p className="mt-2 text-muted-foreground">Esta escolha é feita uma única vez para este save. Pense bem.</p>
 
       {step === 0 && (
@@ -169,7 +173,7 @@ function Creator({ slot, onBack }: { slot: number; onBack: () => void }) {
             <Choice
               key={r.id}
               active={race === r.id}
-              onClick={() => setRace(r.id)}
+              onClick={() => { setRace(r.id); setAppearance(a => normalizeAppearance(r.id, a)); }}
               title={r.name}
               sub={RACE_ATTRIBUTES.map((attribute) => `${r.attributes[attribute.id]} ${attribute.label}`).join(" · ")}
               desc={r.description}
@@ -182,7 +186,8 @@ function Creator({ slot, onBack }: { slot: number; onBack: () => void }) {
           {CLASSES.map((c) => <Choice key={c.id} active={cls === c.id} onClick={() => setCls(c.id)} title={c.name} sub={CLASS_ATTRIBUTES.map((a) => `${c.attributes[a.id]} ${a.label}`).join(" · ") + (c.weapons.length ? " — Afinidade: " + c.weapons.map((w) => ITEMS.find((i) => i.id === w)?.name).join(", ") : " — Luta desarmado")} desc={c.desc} />)}
         </div>
       )}
-      {step === 2 && (
+      {step === 2 && <AppearanceEditor race={race} cls={cls} value={appearance} onChange={setAppearance} />}
+      {step === 3 && (
         <div className="mt-8">
           <label className="block max-w-sm">
             <span className="font-display text-sm tracking-widest">NOME DO HERÓI</span>
@@ -211,8 +216,8 @@ function Creator({ slot, onBack }: { slot: number; onBack: () => void }) {
 
       <div className="mt-10 flex gap-3">
         <Button variant="outline" onClick={() => (step > 0 ? setStep(step - 1) : onBack())}>Voltar</Button>
-        {step < 2 ? (
-          <Button disabled={step === 0 ? !race : !cls} onClick={() => setStep(step + 1)}>Continuar</Button>
+        {step < 3 ? (
+          <Button disabled={step === 0 ? !race : step === 1 ? !cls : false} onClick={() => { setStep(step + 1); window.scrollTo({ top: 0 }); }}>Continuar</Button>
         ) : (
           <Button disabled={name.trim().length < 2 || create.isPending} onClick={() => create.mutate()}>
             Iniciar jornada

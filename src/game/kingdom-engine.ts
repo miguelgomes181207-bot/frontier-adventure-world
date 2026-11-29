@@ -3,6 +3,8 @@ import * as Phaser from 'phaser';
 import { js as Pathfinder } from 'easystarjs';
 import kingdomAsset from '@/assets/aethelgard-kingdom.png.asset.json';
 import { buildGrid, CELL, isWalkable, LOCATIONS, MAP_HEIGHT, MAP_WIDTH, SPAWN, type Location, type Point } from './kingdom-map';
+import { spriteRects } from './sprite-model';
+import type { Appearance } from './appearance';
 
 export type KingdomControls = {
   direction: Point;
@@ -16,7 +18,7 @@ export type EngineCallbacks = {
   interact: (location: Location) => void;
 };
 
-export function mountKingdom(parent: HTMLElement, controls: KingdomControls, callbacks: EngineCallbacks) {
+export function mountKingdom(parent: HTMLElement, controls: KingdomControls, callbacks: EngineCallbacks, hero: { race: string; appearance: Appearance }) {
   const computed = getComputedStyle(parent);
   const color = (token: string) => {
     const canvas = document.createElement('canvas'); canvas.width = 1; canvas.height = 1;
@@ -58,11 +60,10 @@ export function mountKingdom(parent: HTMLElement, controls: KingdomControls, cal
       this.targetRing = this.add.circle(SPAWN.x, SPAWN.y, 8).setStrokeStyle(1, colors.light).setVisible(false);
       const shadow = this.add.ellipse(0, 2, 13, 5, colors.ink, 0.5);
       const body = this.add.graphics();
-      body.fillStyle(colors.ink).fillRect(-5, -16, 10, 17);
-      body.fillStyle(colors.hero).fillTriangle(-6, 0, 0, -15, 6, 0);
-      body.fillStyle(colors.skin).fillRect(-3, -18, 6, 6);
-      body.fillStyle(colors.ink).fillRect(-4, -19, 8, 3);
-      body.fillStyle(colors.light).fillRect(5, -12, 2, 11);
+      for (const p of spriteRects(hero.race, hero.appearance)) {
+        body.fillStyle(parseInt(p.c.slice(1), 16), p.o ?? 1).fillRect(p.x - 16, p.y - 48, p.w, p.h);
+      }
+      body.setScale(0.55);
       this.actor = this.add.container(SPAWN.x, SPAWN.y, [shadow, body]).setDepth(100);
       this.cameras.main.setBounds(0, 0, MAP_WIDTH, MAP_HEIGHT);
       this.cameras.main.setZoom(1.8);

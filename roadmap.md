@@ -7,3 +7,5 @@
 - [ ] Traduzir saves, criação, raças, classes e itens para EN/ES
 - [ ] Depois: mapa 2D modo solo, multiplayer
 - [x] Exploração inicial de Aethelgard baseada nas imagens: movimento, caminhos, conversas, inventário e atlas
+
+- [ ] Aparência antes da loja: sprites em camadas, roupas/cores, regras raciais e salvamento

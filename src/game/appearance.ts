@@ -123,8 +123,8 @@ export type Appearance = {
 export function defaultAppearance(race: string, sex: Sex = "m"): Appearance {
   const r = rulesFor(race);
   return {
-    sex, skin: r.skins[0]!, hair: r.hair[0]!, hairStyle: race === "golem" ? 0 : sex === "f" ? 6 : 1,
-    eyes: r.eyes[0]!, expression: "neutro",
+    sex, skin: r.skins[0] ?? "pele1", hair: r.hair[0] ?? "preto", hairStyle: race === "golem" ? 0 : sex === "f" ? 6 : 1,
+    eyes: r.eyes[0] ?? "castanho", expression: "neutro",
     shirt: 4, shirtColor: "couro", pants: 2, pantsColor: "couro", boots: 3, bootsColor: "couro",
   };
 }
@@ -163,4 +163,4 @@ export function normalizeAppearance(race: string, raw: unknown): Appearance {
 }
 
 export const hexOf = (list: readonly Swatch[], id: string) => list.find((s) => s.id === id)?.hex ?? "#888888";
-export const skinOf = (id: string) => SKINS.find((s) => s.id === id) ?? SKINS[0]!;
+export const skinOf = (id: string): Skin => SKINS.find((s) => s.id === id) ?? { id: "pele1", name: "Clara", hex: "#f3d2b3", texture: "none" };

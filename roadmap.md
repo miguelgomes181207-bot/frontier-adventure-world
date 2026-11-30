@@ -9,3 +9,5 @@
 - [x] Exploração inicial de Aethelgard baseada nas imagens: movimento, caminhos, conversas, inventário e atlas
 
 - [x] Aparência antes da loja: sprites em camadas, roupas/cores, regras raciais e salvamento
+- [ ] Roupa íntima masculina/feminina e opção descalço na criação
+- [ ] Substituir os mapas antigos por cidade pixel art original com gramado, pedra, muros e casas

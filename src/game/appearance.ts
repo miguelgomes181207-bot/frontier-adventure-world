@@ -89,9 +89,10 @@ export const EXPRESSIONS = [
   { id: "neutro", name: "Neutro" }, { id: "sorriso", name: "Sorriso" }, { id: "serio", name: "Sério" },
   { id: "bravo", name: "Bravo" }, { id: "surpreso", name: "Surpreso" }, { id: "sonolento", name: "Sonolento" },
 ] as const;
-export const SHIRTS = ["Regata", "Camisa curta", "Camisa longa", "Túnica com cinto", "Colete de couro", "Gibão acolchoado", "Manto com capuz", "Robe de clérigo", "Corpete amarrado", "Avental de taverna"] as const;
-export const PANTS = ["Bermuda", "Calça curta", "Calça longa", "Calça com joelheira", "Calça larga", "Saia curta", "Saia longa", "Calça listrada", "Bombacha", "Calça com cinto"] as const;
-export const BOOTS = ["Sandália", "Sapato simples", "Bota curta", "Bota cano médio", "Bota cano alto", "Bota dobrada", "Bota de pele", "Grevas de ferro", "Bota amarrada", "Botina com fivela"] as const;
+export const SHIRTS = ["Regata", "Camisa curta", "Camisa longa", "Túnica com cinto", "Colete de couro", "Gibão acolchoado", "Manto com capuz", "Robe de clérigo", "Corpete amarrado", "Avental de taverna", "Sem blusa / íntima"] as const;
+export const PANTS = ["Bermuda", "Calça curta", "Calça longa", "Calça com joelheira", "Calça larga", "Saia curta", "Saia longa", "Calça listrada", "Bombacha", "Calça com cinto", "Roupa íntima"] as const;
+export const BOOTS = ["Sandália", "Sapato simples", "Bota curta", "Bota cano médio", "Bota cano alto", "Bota dobrada", "Bota de pele", "Grevas de ferro", "Bota amarrada", "Botina com fivela", "Descalço"] as const;
+export const UNCLOTHED_STYLE = 10;
 
 const HUMAN_SKINS = ["pele1", "pele2", "pele3", "pele4", "pele5", "pele6"];
 const NATURAL_HAIR = ["preto", "castanho", "loiro", "ruivo", "branco", "cinza", "azul", "rosa", "verde"];

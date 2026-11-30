@@ -35,3 +35,4 @@ use the editor.
 - Load the Phaser kingdom engine only through a browser-side dynamic import; its canvas, pathfinding grid and collision corridors use the map model's logical coordinates so SSR remains browser-safe and navigation is testable.
 - Exploration positions and visited locations are session-only until authenticated world-progress persistence is implemented; never write game currency from the exploration client.
 - Appearance is cosmetic JSON validated by create_character; keep race palettes and style bounds in appearance.ts and SQL aligned, and use sprite-model.ts for both SVG previews and Phaser to render the same saved layers without importing React into the engine.
+- The city uses city-layout.ts for terrain bounds and obstacles and city-art.ts for original token-colored pixel layers, shared by the Phaser texture and SVG atlas so drawn buildings and navigation stay aligned.

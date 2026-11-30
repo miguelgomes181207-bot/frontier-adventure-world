@@ -218,9 +218,36 @@
   --scene-ink: oklch(0.2 0.015 155);
   --scene-marker: oklch(0.83 0.13 85);
   --scene-light: oklch(0.95 0.02 90);
+  --city-grass: #466844;
+  --city-grass-light: #557b49;
+  --city-grass-dark: #345338;
+  --city-stone: #8a918c;
+  --city-stone-alt: #7e8783;
+  --city-stone-light: #adb3a7;
+  --city-stone-dark: #586561;
+  --city-shadow: #384940;
+  --city-timber: #755944;
+  --city-timber-dark: #393a32;
+  --city-plaster: #c7c6ab;
+  --city-plaster-dark: #a6ac96;
+  --city-door: #92765a;
+  --city-roof-slate: #536f7b;
+  --city-roof-red: #8b5155;
+  --city-roof-moss: #626f52;
+  --city-roof-dark: #343f40;
+  --city-roof-light: #96a095;
+  --city-water: #548f9a;
+  --city-water-dark: #396977;
+  --city-water-light: #a1ced0;
+  --city-window: #dfc67b;
+  --city-metal: #b9aa73;
+  --city-banner: #88565b;
+  --city-leaf: #3e694b;
+  --city-leaf-dark: #2b4a3b;
+  --city-leaf-light: #618652;
   color: var(--foreground);
 }
-.realm canvas { display: block; }
+.realm canvas { display: block; image-rendering: pixelated; }
 .character-chamber {
   background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 32px 32px;

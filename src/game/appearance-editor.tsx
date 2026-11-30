@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, LockKeyhole, Shirt, UserRound, Scissors, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BOOTS, CLOTH_COLORS, EXPRESSIONS, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, PANTS, SHIRTS, SKINS, rulesFor, type Appearance } from "./appearance";
+import { BOOTS, CLOTH_COLORS, EXPRESSIONS, EYE_COLORS, HAIR_COLORS, HAIR_STYLES, PANTS, SHIRTS, SKINS, UNCLOTHED_STYLE, rulesFor, type Appearance } from "./appearance";
 import { CharacterSprite } from "./character-sprite";
 import { RACES, CLASSES } from "./data";
 
@@ -59,6 +59,7 @@ export function AppearanceEditor({ race, cls, value, onChange }: { race: string;
           <fieldset><legend className="mb-3 text-sm text-muted-foreground">Expressão</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{EXPRESSIONS.map(e => <Button key={e.id} variant={value.expression === e.id ? "default" : "outline"} aria-pressed={value.expression === e.id} onClick={() => update("expression", e.id)}>{e.name}</Button>)}</div></fieldset>
         </>}
         {tab === "roupas" && <>
+          <Button variant="outline" aria-pressed={value.shirt === UNCLOTHED_STYLE && value.pants === UNCLOTHED_STYLE && value.boots === UNCLOTHED_STYLE} onClick={() => onChange({ ...value, shirt: UNCLOTHED_STYLE, pants: UNCLOTHED_STYLE, boots: UNCLOTHED_STYLE })}><Shirt className="size-4" />Somente roupa íntima</Button>
           <div className="grid grid-cols-3 gap-2">{([{ id: "shirt", name: "Blusas" }, { id: "pants", name: "Calças" }, { id: "boots", name: "Botas" }] as const).map(g => <Button key={g.id} variant={garment === g.id ? "default" : "outline"} aria-pressed={garment === g.id} onClick={() => setGarment(g.id)}>{g.name}</Button>)}</div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="group" aria-label={`Estilos de ${garmentName.toLowerCase()}`}>
             {styles.map((name, i) => <Button key={name} variant="outline" aria-label={`${garmentName}: ${name}`} aria-pressed={value[garment] === i} title={name} onClick={() => update(garment, i)} className={`h-36 min-w-0 flex-col gap-1 px-1 py-2 whitespace-normal ${value[garment] === i ? "border-gold bg-accent" : ""}`}>
@@ -66,7 +67,7 @@ export function AppearanceEditor({ race, cls, value, onChange }: { race: string;
               <span className="text-center text-[10px] leading-tight">{name}</span>
             </Button>)}
           </div>
-          <Colors label={`Cor: ${garmentName.toLowerCase()}`} colors={CLOTH_COLORS} value={value[colorKey]} onChange={v => update(colorKey, v)} />
+          {!(garment === "boots" && value.boots === UNCLOTHED_STYLE) && <Colors label={`Cor: ${garmentName.toLowerCase()}`} colors={CLOTH_COLORS} value={value[colorKey]} onChange={v => update(colorKey, v)} />}
         </>}
       </div>
     </div>

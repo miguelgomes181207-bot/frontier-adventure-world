@@ -1,4 +1,4 @@
-import { CLOTH_COLORS, EYE_COLORS, HAIR_COLORS, hexOf, skinOf, type Appearance } from "./appearance";
+import { CLOTH_COLORS, EYE_COLORS, HAIR_COLORS, UNCLOTHED_STYLE, hexOf, skinOf, type Appearance } from "./appearance";
 
 // Procedural pixel-art hero on a 32x48 grid, drawn as layered SVG rects.
 type R = { x: number; y: number; w: number; h: number; c: string; o?: number };
@@ -68,11 +68,12 @@ export function spriteRects(race: string, a: Appearance): R[] {
     const metal = "#9aa4ae", joint = "#3c444c", glow = "#20f0e0";
     out.push(rr(b.armL.x, b.armL.y, 3, 14, metal), rr(b.armL.x, b.armL.y + 5, 3, 1, joint), rr(b.armL.x, b.armL.y + 10, 3, 1, joint), rr(b.armL.x + 1, b.armL.y + 2, 1, 2, glow));
     out.push(rr(11, 8, 2, 4, metal), rr(11, 10, 2, 1, joint), rr(12, 5, 1, 3, glow), rr(17, 33, 4, 1, joint), rr(18, 30, 1, 3, glow));
+    out.push(rr(18, 17, 3, 6, metal), rr(18, 19, 3, 1, joint), rr(19, 21, 1, 2, glow), rr(12, 23, 3, 1, joint));
   }
 
   // Boots
   const bc = hexOf(CLOTH_COLORS, a.bootsColor);
-  const bootTop = [46, 44, 41, 38, 34, 37, 39, 35, 37, 40][a.boots] ?? 44;
+  const bootTop = [46, 44, 41, 38, 34, 37, 39, 35, 37, 40, 48][a.boots] ?? 44;
   const boots: R[] = a.boots === 0
     ? [rr(10, 46, 5, 1, bc), rr(17, 46, 5, 1, bc), rr(12, 44, 1, 2, bc), rr(19, 44, 1, 2, bc)]
     : [rr(11, bootTop, 4, 45 - bootTop, bc), rr(17, bootTop, 4, 45 - bootTop, bc), rr(10, 45, 5, 2, bc), rr(17, 45, 5, 2, bc)];
@@ -82,7 +83,7 @@ export function spriteRects(race: string, a: Appearance): R[] {
   if (a.boots === 7) for (let y = 36; y < 45; y += 3) bootDetail.push(rr(11, y, 4, 1, shade(bc, 1.3)), rr(17, y, 4, 1, shade(bc, 1.3)));
   if (a.boots === 8) for (let y = 38; y < 45; y += 2) bootDetail.push(rr(12 + (y % 4 ? 1 : 0), y, 1, 1, "#e6dcc8"), rr(18 + (y % 4 ? 1 : 0), y, 1, 1, "#e6dcc8"));
   if (a.boots === 9) bootDetail.push(rr(12, 42, 2, 1, "#d8b040"), rr(18, 42, 2, 1, "#d8b040"));
-  out.push(...group(boots, shade(bc, 0.45)), ...bootDetail);
+  if (a.boots !== UNCLOTHED_STYLE) out.push(...group(boots, shade(bc, 0.45)), ...bootDetail);
 
   // Pants
   const pc = hexOf(CLOTH_COLORS, a.pantsColor), pdk = shade(pc, 0.75);
@@ -99,7 +100,12 @@ export function spriteRects(race: string, a: Appearance): R[] {
   if (a.pants === 9 || a.pants === 0 || a.pants === 1) pantsDetail.push(rr(10, 26, 12, 1, "#3a2414"), rr(15, 26, 2, 1, "#d8b040"));
   if (a.pants === 6 || a.pants === 5) pantsDetail.push(rr(9, 26, 14, 1, pdk));
   if (a.pants !== 5 && a.pants !== 6) pantsDetail.push(rr(15, 29, 2, Math.max(0, Math.min(len, bootTop) - 29), "#00000000"));
-  out.push(...group(pants, shade(pc, 0.45)), ...pantsDetail, rr(16, 29, 1, 3, pdk));
+  if (a.pants === UNCLOTHED_STYLE) {
+    const underwear = a.sex === "m"
+      ? [rr(10, 26, 12, 4, pc), rr(11, 30, 4, 2, pc), rr(17, 30, 4, 2, pc)]
+      : [rr(10, 26, 12, 2, pc), rr(11, 28, 10, 1, pc), rr(13, 29, 6, 1, pc), rr(14, 30, 4, 1, pc)];
+    out.push(...group(underwear, shade(pc, 0.45)), rr(10, 26, 12, 1, shade(pc, 1.3)));
+  } else out.push(...group(pants, shade(pc, 0.45)), ...pantsDetail, rr(16, 29, 1, 3, pdk));
 
   // Shirt
   const cc = hexOf(CLOTH_COLORS, a.shirtColor), cdk = shade(cc, 0.72), linen = "#e2d8bf";
@@ -109,6 +115,12 @@ export function spriteRects(race: string, a: Appearance): R[] {
   const shirt: R[] = [];
   const detail: R[] = [];
   switch (a.shirt) {
+    case UNCLOTHED_STYLE:
+      if (a.sex === "f") {
+        shirt.push(rr(10, 19, 5, 3, cc), rr(17, 19, 5, 3, cc), rr(15, 20, 2, 1, cc));
+        detail.push(rr(11, 17, 1, 2, cc), rr(20, 17, 1, 2, cc), rr(10, 21, 5, 1, cdk), rr(17, 21, 5, 1, cdk));
+      }
+      break;
     case 0: shirt.push(...torso.map((t) => (t.y === 16 ? { ...t, y: 18, h: t.h - 2 } : t)), rr(12, 16, 2, 2, cc), rr(18, 16, 2, 2, cc)); break;
     case 1: shirt.push(...torso, ...short(cc)); detail.push(rr(15, 16, 2, 2, s)); break;
     case 2: shirt.push(...torso, ...long(cc)); detail.push(rr(b.armL.x, 26, 3, 1, cdk), rr(b.armR.x, 26, 3, 1, cdk), rr(14, 16, 4, 1, s)); break;
@@ -136,7 +148,7 @@ export function spriteRects(race: string, a: Appearance): R[] {
       detail.push(rr(12, 16, 1, 2, cc), rr(19, 16, 1, 2, cc), rr(11, 25, 10, 1, cdk), rr(b.armL.x, 21, 3, 1, shade(linen, 0.8)), rr(b.armR.x, 21, 3, 1, shade(linen, 0.8)));
   }
   const shirtShadow = rr(a.sex === "m" ? 21 : 20, 17, 1, 10, cdk);
-  out.push(...group(shirt, shade(cc, 0.45)), shirtShadow, ...detail);
+  out.push(...group(shirt, shade(cc, 0.45)), ...(a.shirt === UNCLOTHED_STYLE ? [] : [shirtShadow]), ...detail);
   // Hands visible below sleeves
   out.push(rr(b.armL.x, 28, 3, 2, skin.texture === "cyber" ? "#9aa4ae" : s), rr(b.armR.x, 28, 3, 2, s));
 

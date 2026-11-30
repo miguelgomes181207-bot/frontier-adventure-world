@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Backpack, BookOpen, Coins, Compass, Map, MessageCircle, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import worldAsset from '@/assets/frontier-world.png.asset.json';
-import kingdomAsset from '@/assets/aethelgard-kingdom.png.asset.json';
+import { CityAtlas } from './city-atlas';
 import { CLASSES, ITEMS, RACES } from './data';
 import { LOCATIONS, SPAWN, type Location, type Point } from './kingdom-map';
 import type { KingdomControls } from './kingdom-engine';
@@ -25,7 +24,6 @@ export function KingdomView({ hero }: { hero: Hero }) {
   const [dialogue, setDialogue] = useState<Location | null>(null);
   const [visited, setVisited] = useState<string[]>([]);
   const [panel, setPanel] = useState<Panel>(null);
-  const [atlas, setAtlas] = useState<'world' | 'kingdom'>('world');
   const race = RACES.find(r => r.id === hero.race);
   const cls = CLASSES.find(c => c.id === hero.class);
   const interact = (location: Location) => {
@@ -75,7 +73,7 @@ export function KingdomView({ hero }: { hero: Hero }) {
         <div className="flex shrink-0 items-center gap-2">
           <span className="flex items-center gap-1 text-gold"><Coins className="size-4" />{hero.gold}</span>
           <Button size="icon" variant="ghost" title="Inventário" aria-label="Inventário" onClick={() => setPanel('inventory')}><Backpack /></Button>
-          <Button size="icon" variant="ghost" title="Atlas do mundo" aria-label="Atlas do mundo" onClick={() => setPanel('atlas')}><Map /></Button>
+          <Button size="icon" variant="ghost" title="Mapa da cidade" aria-label="Mapa da cidade" onClick={() => setPanel('atlas')}><Map /></Button>
           <Button asChild variant="outline" size="sm"><Link to="/" title="Voltar à tela inicial"><ArrowLeft /><span className="hidden sm:inline">Tela inicial</span><span className="sr-only sm:hidden">Voltar à tela inicial</span></Link></Button>
         </div>
       </header>
@@ -107,8 +105,8 @@ export function KingdomView({ hero }: { hero: Hero }) {
       </Dialog>
       <Dialog open={panel !== null} onOpenChange={open => { if (!open) setPanel(null); }}>
         <DialogContent className={`realm max-h-[90dvh] overflow-auto bg-background ${panel === 'atlas' ? 'max-w-5xl' : ''}`}>
-          <DialogHeader><DialogTitle className="font-display text-gold">{panel === 'atlas' ? 'Atlas de Frontier' : panel === 'inventory' ? hero.name : 'Diário de exploração'}</DialogTitle><DialogDescription>{panel === 'atlas' ? atlas === 'world' ? 'O continente de Frontier' : 'Reino de Aethelgard' : panel === 'inventory' ? `${race?.name ?? hero.race} · ${cls?.name ?? hero.class} · ${hero.gold} ouro` : 'Primeiros passos em Aethelgard'}</DialogDescription></DialogHeader>
-          {panel === 'atlas' && <><div className="flex gap-2"><Button size="sm" variant={atlas === 'world' ? 'default' : 'outline'} aria-pressed={atlas === 'world'} onClick={() => setAtlas('world')}>Mundo</Button><Button size="sm" variant={atlas === 'kingdom' ? 'default' : 'outline'} aria-pressed={atlas === 'kingdom'} onClick={() => setAtlas('kingdom')}>Aethelgard</Button></div><img src={atlas === 'world' ? worldAsset.url : kingdomAsset.url} alt={atlas === 'world' ? 'Mapa completo do mundo de Frontier' : 'Mapa do reino de Aethelgard'} className="mx-auto max-h-[65dvh] w-full object-contain" /></>}
+          <DialogHeader><DialogTitle className="font-display text-gold">{panel === 'atlas' ? 'Aethelgard' : panel === 'inventory' ? hero.name : 'Diário de exploração'}</DialogTitle><DialogDescription>{panel === 'atlas' ? 'Cidade murada · Frontier' : panel === 'inventory' ? `${race?.name ?? hero.race} · ${cls?.name ?? hero.class} · ${hero.gold} ouro` : 'Primeiros passos em Aethelgard'}</DialogDescription></DialogHeader>
+          {panel === 'atlas' && <CityAtlas />}
           {panel === 'inventory' && <><CharacterSprite race={hero.race} appearance={normalizeAppearance(hero.race, hero.appearance)} scale={4} className="mx-auto" label="Aparência salva do personagem" /><div className="grid grid-cols-4 gap-2 border-y py-3 text-center">{race && Object.entries(race.attributes).map(([attribute, value]) => <div key={attribute}><p className="text-xs uppercase text-muted-foreground">{attribute}</p><p className="text-xl text-gold">{value}</p></div>)}</div><ul className="divide-y">{hero.items.length === 0 && <li className="py-3 text-muted-foreground">Nenhum equipamento.</li>}{hero.items.map(id => { const item = ITEMS.find(i => i.id === id); return <li key={id} className="py-3"><p>{item?.name ?? id}</p><p className="text-sm text-muted-foreground">{item?.bonus}</p></li>; })}</ul></>}
           {panel === 'journal' && <ul className="divide-y">{LOCATIONS.map(location => <li key={location.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-display text-sm">{location.name}</p><p className="text-sm text-muted-foreground">{visited.includes(location.id) ? 'Conhecido' : 'Não visitado'}</p></div><Button size="icon" variant="outline" title={`Caminhar até ${location.name}`} aria-label={`Caminhar até ${location.name}`} onClick={() => goTo(location)}><Compass /></Button></li>)}</ul>}
         </DialogContent>

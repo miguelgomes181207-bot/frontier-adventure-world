@@ -50,6 +50,13 @@
       "when": 1795929858047,
       "tag": "0006_layered_character_appearance",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795999659437,
+      "tag": "0007_underwear_appearance_styles",
+      "breakpoints": true
     }
   ]
 }

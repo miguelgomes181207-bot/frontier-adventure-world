@@ -1,7 +1,7 @@
 // Browser-only: this module is loaded dynamically from the mounted game view.
 import * as Phaser from 'phaser';
 import { js as Pathfinder } from 'easystarjs';
-import kingdomAsset from '@/assets/aethelgard-kingdom.png.asset.json';
+import { cityPixels } from './city-art';
 import { buildGrid, CELL, isWalkable, LOCATIONS, MAP_HEIGHT, MAP_WIDTH, SPAWN, type Location, type Point } from './kingdom-map';
 import { spriteRects } from './sprite-model';
 import type { Appearance } from './appearance';
@@ -39,13 +39,19 @@ export function mountKingdom(parent: HTMLElement, controls: KingdomControls, cal
     private near: Location | null = null;
     private ready = false;
     constructor() { super('Aethelgard'); }
-    preload() {
-      this.load.image('kingdom', kingdomAsset.url);
-      this.load.on('loaderror', callbacks.error);
-    }
     create() {
-      if (!this.textures.exists('kingdom')) return;
-      this.add.image(0, 0, 'kingdom').setOrigin(0).setDisplaySize(MAP_WIDTH, MAP_HEIGHT);
+      const surface = document.createElement('canvas');
+      surface.width = MAP_WIDTH; surface.height = MAP_HEIGHT;
+      const brush = surface.getContext('2d');
+      if (!brush) { callbacks.error(); return; }
+      const palette = new Map<string, string>();
+      for (const p of cityPixels()) {
+        let fill = palette.get(p.token);
+        if (!fill) { fill = computed.getPropertyValue(p.token).trim(); palette.set(p.token, fill); }
+        brush.fillStyle = fill; brush.fillRect(p.x, p.y, p.w, p.h);
+      }
+      this.textures.addCanvas('city', surface);
+      this.add.image(0, 0, 'city').setOrigin(0);
       this.finder.setGrid(buildGrid());
       this.finder.setAcceptableTiles([0]);
       this.finder.enableDiagonals();
@@ -63,10 +69,11 @@ export function mountKingdom(parent: HTMLElement, controls: KingdomControls, cal
       for (const p of spriteRects(hero.race, hero.appearance)) {
         body.fillStyle(parseInt(p.c.slice(1), 16), p.o ?? 1).fillRect(p.x - 16, p.y - 48, p.w, p.h);
       }
-      body.setScale(0.55);
+      body.setScale(0.85);
       this.actor = this.add.container(SPAWN.x, SPAWN.y, [shadow, body]).setDepth(100);
       this.cameras.main.setBounds(0, 0, MAP_WIDTH, MAP_HEIGHT);
-      this.cameras.main.setZoom(1.8);
+      this.cameras.main.setZoom(2);
+      this.cameras.main.roundPixels = true;
       this.cameras.main.startFollow(this.actor, true, 0.1, 0.1);
       this.keys = this.input.keyboard?.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E') as Record<string, Phaser.Input.Keyboard.Key> | undefined;
       this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
@@ -122,7 +129,7 @@ export function mountKingdom(parent: HTMLElement, controls: KingdomControls, cal
   }
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent, width: parent.clientWidth, height: parent.clientHeight,
-    transparent: true, scene: KingdomScene, render: { antialias: true },
+     transparent: true, scene: KingdomScene, render: { antialias: false, pixelArt: true, roundPixels: true },
     scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH },
     input: { keyboard: true, touch: true },
   });

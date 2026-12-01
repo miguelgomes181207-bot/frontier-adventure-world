@@ -17,36 +17,54 @@ export type Database = {
       characters: {
         Row: {
           appearance: Json
+          bonus_stats: Json
           class: string
           created_at: string
+          equipment: Json
           gold: number
           items: string[]
+          level: number
           name: string
           race: string
           slot: number
+          stat_points: number
           user_id: string
+          visited: string[]
+          xp: number
         }
         Insert: {
           appearance?: Json
+          bonus_stats?: Json
           class: string
           created_at?: string
+          equipment?: Json
           gold?: number
           items?: string[]
+          level?: number
           name: string
           race: string
           slot?: number
+          stat_points?: number
           user_id: string
+          visited?: string[]
+          xp?: number
         }
         Update: {
           appearance?: Json
+          bonus_stats?: Json
           class?: string
           created_at?: string
+          equipment?: Json
           gold?: number
           items?: string[]
+          level?: number
           name?: string
           race?: string
           slot?: number
+          stat_points?: number
           user_id?: string
+          visited?: string[]
+          xp?: number
         }
         Relationships: []
       }
@@ -55,6 +73,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      complete_location: {
+        Args: { _location: string; _slot: number }
+        Returns: undefined
+      }
       create_character:
         | {
             Args: {
@@ -86,6 +108,14 @@ export type Database = {
             }
             Returns: undefined
           }
+      equip_item: {
+        Args: { _equip_slot: string; _item: string; _slot: number }
+        Returns: undefined
+      }
+      spend_stat_point: {
+        Args: { _attr: string; _slot: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

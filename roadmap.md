@@ -5,6 +5,7 @@
 - [x] Novos itens/preços, 120 de ouro, 2 saves com apagar, tela inicial de laboratório
 - [x] Menu inicial com Jogar e Configurações (volumes, idioma)
 - [ ] Traduzir saves, criação, raças, classes e itens para EN/ES
+- [x] Inventário com equipamento, status com pontos por nível e missão de XP
 - [ ] Depois: mapa 2D modo solo, multiplayer
 - [x] Exploração inicial de Aethelgard baseada nas imagens: movimento, caminhos, conversas, inventário e atlas
 

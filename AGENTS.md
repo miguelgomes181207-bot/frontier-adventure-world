@@ -36,3 +36,4 @@ use the editor.
 - Exploration positions and visited locations are session-only until authenticated world-progress persistence is implemented; never write game currency from the exploration client.
 - Appearance is cosmetic JSON validated by create_character; keep race palettes and style bounds in appearance.ts and SQL aligned, and use sprite-model.ts for both SVG previews and Phaser to render the same saved layers without importing React into the engine.
 - The city uses city-layout.ts for terrain bounds and obstacles and city-art.ts for original token-colored pixel layers, shared by the Phaser texture and SVG atlas so drawn buildings and navigation stay aligned.
+- XP, level, stat points, trained stats, equipment and visited quest locations are written only by SECURITY DEFINER RPCs (complete_location, spend_stat_point, equip_item); src/game/progression.ts mirrors their rules for the UI and tests — keep both in sync.

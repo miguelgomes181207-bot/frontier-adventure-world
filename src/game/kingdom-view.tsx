@@ -9,8 +9,12 @@ import { LOCATIONS, SPAWN, type Location, type Point } from './kingdom-map';
 import type { KingdomControls } from './kingdom-engine';
 import { normalizeAppearance } from './appearance';
 import { CharacterSprite } from './character-sprite';
+import { HeroPanel } from './hero-panel';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
+import type { Tables } from '@/integrations/supabase/types';
 
-type Hero = { name: string; race: string; class: string; items: string[]; gold: number; slot: number; appearance?: unknown };
+type Hero = Tables<'characters'>;
 type Panel = 'atlas' | 'inventory' | 'journal' | null;
 
 export function KingdomView({ hero }: { hero: Hero }) {
@@ -22,14 +26,15 @@ export function KingdomView({ hero }: { hero: Hero }) {
   const [near, setNear] = useState<Location | null>(null);
   const [position, setPosition] = useState<Point>(SPAWN);
   const [dialogue, setDialogue] = useState<Location | null>(null);
-  const [visited, setVisited] = useState<string[]>([]);
+  const visited = hero.visited;
+  const qc = useQueryClient();
   const [panel, setPanel] = useState<Panel>(null);
   const race = RACES.find(r => r.id === hero.race);
   const cls = CLASSES.find(c => c.id === hero.class);
   const interact = (location: Location) => {
     controls.current.direction = { x: 0, y: 0 };
     setDialogue(location);
-    setVisited(current => current.includes(location.id) ? current : [...current, location.id]);
+    if (!hero.visited.includes(location.id)) void supabase.rpc('complete_location', { _slot: hero.slot, _location: location.id }).then(({ error }) => { if (!error) void qc.invalidateQueries({ queryKey: ['characters'] }); });
   };
   const interaction = useRef(interact);
   interaction.current = interact;
@@ -48,7 +53,8 @@ export function KingdomView({ hero }: { hero: Hero }) {
       }, { race: hero.race, appearance: normalizeAppearance(hero.race, hero.appearance) });
     }).catch(() => { if (!disposed) setFailed(true); });
     return () => { disposed = true; destroy?.(); };
-  }, [attempt, hero.race, hero.appearance]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt, hero.race, JSON.stringify(hero.appearance)]);
   useEffect(() => {
     controls.current.paused = panel !== null || dialogue !== null;
     controls.current.direction = { x: 0, y: 0 };
@@ -105,9 +111,9 @@ export function KingdomView({ hero }: { hero: Hero }) {
       </Dialog>
       <Dialog open={panel !== null} onOpenChange={open => { if (!open) setPanel(null); }}>
         <DialogContent className={`realm max-h-[90dvh] overflow-auto bg-background ${panel === 'atlas' ? 'max-w-5xl' : ''}`}>
-          <DialogHeader><DialogTitle className="font-display text-gold">{panel === 'atlas' ? 'Aethelgard' : panel === 'inventory' ? hero.name : 'Diário de exploração'}</DialogTitle><DialogDescription>{panel === 'atlas' ? 'Cidade murada · Frontier' : panel === 'inventory' ? `${race?.name ?? hero.race} · ${cls?.name ?? hero.class} · ${hero.gold} ouro` : 'Primeiros passos em Aethelgard'}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle className="font-display text-gold">{panel === 'atlas' ? 'Aethelgard' : panel === 'inventory' ? hero.name : 'Diário de exploração'}</DialogTitle><DialogDescription>{panel === 'atlas' ? 'Cidade murada · Frontier' : panel === 'inventory' ? `${race?.name ?? hero.race} · ${cls?.name ?? hero.class} · Nível ${hero.level} · ${hero.gold} ouro` : 'Primeiros passos em Aethelgard'}</DialogDescription></DialogHeader>
           {panel === 'atlas' && <CityAtlas />}
-          {panel === 'inventory' && <><CharacterSprite race={hero.race} appearance={normalizeAppearance(hero.race, hero.appearance)} scale={4} className="mx-auto" label="Aparência salva do personagem" /><div className="grid grid-cols-4 gap-2 border-y py-3 text-center">{race && Object.entries(race.attributes).map(([attribute, value]) => <div key={attribute}><p className="text-xs uppercase text-muted-foreground">{attribute}</p><p className="text-xl text-gold">{value}</p></div>)}</div><ul className="divide-y">{hero.items.length === 0 && <li className="py-3 text-muted-foreground">Nenhum equipamento.</li>}{hero.items.map(id => { const item = ITEMS.find(i => i.id === id); return <li key={id} className="py-3"><p>{item?.name ?? id}</p><p className="text-sm text-muted-foreground">{item?.bonus}</p></li>; })}</ul></>}
+          {panel === 'inventory' && <HeroPanel hero={hero} />}
           {panel === 'journal' && <ul className="divide-y">{LOCATIONS.map(location => <li key={location.id} className="flex items-center justify-between gap-3 py-3"><div><p className="font-display text-sm">{location.name}</p><p className="text-sm text-muted-foreground">{visited.includes(location.id) ? 'Conhecido' : 'Não visitado'}</p></div><Button size="icon" variant="outline" title={`Caminhar até ${location.name}`} aria-label={`Caminhar até ${location.name}`} onClick={() => goTo(location)}><Compass /></Button></li>)}</ul>}
         </DialogContent>
       </Dialog>

@@ -139,25 +139,28 @@ export const CLASSES = [
   { id: "domador_invocador", name: "Domador / Invocador", attributes: { forca: 1, resistencia: 2, alcance: 4 }, desc: "Coordena aliados ou criaturas à distância enquanto mantém posição segura.", weapons: ["totem"] },
 ] as const;
 
+export type ItemStats = { atq: number; def: number; agi: number; int: number };
+const NO_STATS: ItemStats = { atq: 0, def: 0, agi: 0, int: 0 };
+
 export const ITEMS = [
-  { id: "espadao", name: "Espadão de Ferro Bruto", type: "Arma", price: 60, bonus: "+1 Força", desc: "Arma grande e pesada de duas mãos que aumenta o impacto dos golpes físicos." },
-  { id: "machado", name: "Machado de Lenhador Reforçado", type: "Arma", price: 55, bonus: "+1 Força", desc: "Arma grande de corte bruto ideal para ataques pesados de curta distância." },
-  { id: "adaga", name: "Adaga de Aço Simples", type: "Arma", price: 30, bonus: "+1 Força", desc: "Arma pequena, leve e rápida; pode ser usada em par para ataques sequenciais." },
-  { id: "espada", name: "Espada Curta de Treino", type: "Arma", price: 35, bonus: "+1 Força", desc: "Lâmina equilibrada de uma mão para golpes rápidos e precisos." },
-  { id: "lanca", name: "Lança de Madeira com Ponta de Ferro", type: "Arma", price: 50, bonus: "+1 Alcance", desc: "Arma longa e leve que permite atingir inimigos mantendo distância segura." },
-  { id: "cajado", name: "Cajado de Carvalho Entalhado", type: "Arma", price: 50, bonus: "+1 Alcance", desc: "Catalisador básico de madeira que canaliza e projeta magias à distância." },
-  { id: "arco", name: "Arco Curto de Caça", type: "Arma", price: 55, bonus: "+1 Alcance", desc: "Arma de longo alcance leve e prática para disparos rápidos." },
-  { id: "manoplas", name: "Manoplas de Couro Batido", type: "Arma", price: 35, bonus: "+1 Força", desc: "Proteção reforçada para os punhos que aumenta o impacto de golpes desarmados ou místicos." },
-  { id: "totem", name: "Totem de Osso / Apito de Comando", type: "Foco", price: 45, bonus: "+1 Alcance", desc: "Foco de invocação que amplia a distância de controle sobre companheiros e criaturas." },
-  { id: "escudo", name: "Escudo de Madeira Redondo", type: "Escudo", price: 40, bonus: "+1 Resistência", desc: "Escudo leve empunhado em uma mão para bloquear ataques diretos." },
-  { id: "tunica", name: "Túnica Acolchoada", type: "Armadura", price: 35, bonus: "+1 Resistência", desc: "Veste leve com camadas de tecido grosso que oferece proteção básica sem atrapalhar movimentos." },
-  { id: "gibao", name: "Gibão de Couro Curtido", type: "Armadura", price: 55, bonus: "+1 Resistência", desc: "Armadura média resistente e flexível para combates dinâmicos." },
-  { id: "peitoral", name: "Peitoral de Ferro Simples", type: "Armadura", price: 80, bonus: "+2 Resistência", desc: "Armadura pesada de metal que absorve grande parte do dano físico recebido." },
-  { id: "pocao_vida", name: "Poção de Vida Menor", type: "Consumível", price: 20, bonus: "", desc: "Líquido avermelhado de uso único que recupera uma pequena quantidade de vida durante o combate." },
-  { id: "pocao_mana", name: "Poção de Energia / Mana Menor", type: "Consumível", price: 20, bonus: "", desc: "Tônico azulado de uso único que restaura energia para habilidades especiais ou magias." },
-  { id: "oleo", name: "Frasco de Óleo Inflamável", type: "Consumível", price: 25, bonus: "", desc: "Recipiente arremessável que explode em chamas ao atingir o alvo, causando dano em pequena área." },
-  { id: "acido", name: "Frasco de Ácido Fraco", type: "Consumível", price: 30, bonus: "", desc: "Frasco corrosivo de arremesso que danifica a proteção do inimigo, reduzindo sua resistência temporariamente." },
-  { id: "antidoto", name: "Antídoto Básico", type: "Consumível", price: 15, bonus: "", desc: "Solução herbal de uso único que neutraliza venenos fracos e toxinas iniciais." },
+  { id: "espadao", name: "Espadão de Ferro Bruto", type: "Arma", price: 60, bonus: "+1 Força", stats: { ...NO_STATS, atq: 1 }, desc: "Arma grande e pesada de duas mãos que aumenta o impacto dos golpes físicos." },
+  { id: "machado", name: "Machado de Lenhador Reforçado", type: "Arma", price: 55, bonus: "+1 Força", stats: { ...NO_STATS, atq: 1 }, desc: "Arma grande de corte bruto ideal para ataques pesados de curta distância." },
+  { id: "adaga", name: "Adaga de Aço Simples", type: "Arma", price: 30, bonus: "+1 Força", stats: { ...NO_STATS, atq: 1 }, desc: "Arma pequena, leve e rápida; pode ser usada em par para ataques sequenciais." },
+  { id: "espada", name: "Espada Curta de Treino", type: "Arma", price: 35, bonus: "+1 Força", stats: { ...NO_STATS, atq: 1 }, desc: "Lâmina equilibrada de uma mão para golpes rápidos e precisos." },
+  { id: "lanca", name: "Lança de Madeira com Ponta de Ferro", type: "Arma", price: 50, bonus: "+1 Alcance", stats: { ...NO_STATS, agi: 1 }, desc: "Arma longa e leve que permite atingir inimigos mantendo distância segura." },
+  { id: "cajado", name: "Cajado de Carvalho Entalhado", type: "Arma", price: 50, bonus: "+1 Alcance", stats: { ...NO_STATS, int: 1 }, desc: "Catalisador básico de madeira que canaliza e projeta magias à distância." },
+  { id: "arco", name: "Arco Curto de Caça", type: "Arma", price: 55, bonus: "+1 Alcance", stats: { ...NO_STATS, agi: 1 }, desc: "Arma de longo alcance leve e prática para disparos rápidos." },
+  { id: "manoplas", name: "Manoplas de Couro Batido", type: "Arma", price: 35, bonus: "+1 Força", stats: { ...NO_STATS, atq: 1 }, desc: "Proteção reforçada para os punhos que aumenta o impacto de golpes desarmados ou místicos." },
+  { id: "totem", name: "Totem de Osso / Apito de Comando", type: "Foco", price: 45, bonus: "+1 Alcance", stats: { ...NO_STATS, int: 1 }, desc: "Foco de invocação que amplia a distância de controle sobre companheiros e criaturas." },
+  { id: "escudo", name: "Escudo de Madeira Redondo", type: "Escudo", price: 40, bonus: "+1 Resistência", stats: { ...NO_STATS, def: 1 }, desc: "Escudo leve empunhado em uma mão para bloquear ataques diretos." },
+  { id: "tunica", name: "Túnica Acolchoada", type: "Armadura", price: 35, bonus: "+1 Resistência", stats: { ...NO_STATS, def: 1 }, desc: "Veste leve com camadas de tecido grosso que oferece proteção básica sem atrapalhar movimentos." },
+  { id: "gibao", name: "Gibão de Couro Curtido", type: "Armadura", price: 55, bonus: "+1 Resistência", stats: { ...NO_STATS, def: 1 }, desc: "Armadura média resistente e flexível para combates dinâmicos." },
+  { id: "peitoral", name: "Peitoral de Ferro Simples", type: "Armadura", price: 80, bonus: "+2 Resistência", stats: { ...NO_STATS, def: 2 }, desc: "Armadura pesada de metal que absorve grande parte do dano físico recebido." },
+  { id: "pocao_vida", name: "Poção de Vida Menor", type: "Consumível", price: 20, bonus: "", stats: NO_STATS, desc: "Líquido avermelhado de uso único que recupera uma pequena quantidade de vida durante o combate." },
+  { id: "pocao_mana", name: "Poção de Energia / Mana Menor", type: "Consumível", price: 20, bonus: "", stats: NO_STATS, desc: "Tônico azulado de uso único que restaura energia para habilidades especiais ou magias." },
+  { id: "oleo", name: "Frasco de Óleo Inflamável", type: "Consumível", price: 25, bonus: "", stats: NO_STATS, desc: "Recipiente arremessável que explode em chamas ao atingir o alvo, causando dano em pequena área." },
+  { id: "acido", name: "Frasco de Ácido Fraco", type: "Consumível", price: 30, bonus: "", stats: NO_STATS, desc: "Frasco corrosivo de arremesso que danifica a proteção do inimigo, reduzindo sua resistência temporariamente." },
+  { id: "antidoto", name: "Antídoto Básico", type: "Consumível", price: 15, bonus: "", stats: NO_STATS, desc: "Solução herbal de uso único que neutraliza venenos fracos e toxinas iniciais." },
 ] as const;
 
 export function cartTotal(ids: readonly string[]) {

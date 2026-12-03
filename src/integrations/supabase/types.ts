@@ -16,11 +16,11 @@ export type Database = {
     Tables: {
       characters: {
         Row: {
-          appearance: Json
-          bonus_stats: Json
+          appearance: NonNullable<Json>
+          bonus_stats: NonNullable<Json>
           class: string
           created_at: string
-          equipment: Json
+          equipment: NonNullable<Json>
           gold: number
           items: string[]
           level: number
@@ -32,12 +32,13 @@ export type Database = {
           visited: string[]
           xp: number
         }
+        ComputedFields: never
         Insert: {
-          appearance?: Json
-          bonus_stats?: Json
+          appearance?: NonNullable<Json>
+          bonus_stats?: NonNullable<Json>
           class: string
           created_at?: string
-          equipment?: Json
+          equipment?: NonNullable<Json>
           gold?: number
           items?: string[]
           level?: number
@@ -50,11 +51,11 @@ export type Database = {
           xp?: number
         }
         Update: {
-          appearance?: Json
-          bonus_stats?: Json
+          appearance?: NonNullable<Json>
+          bonus_stats?: NonNullable<Json>
           class?: string
           created_at?: string
-          equipment?: Json
+          equipment?: NonNullable<Json>
           gold?: number
           items?: string[]
           level?: number

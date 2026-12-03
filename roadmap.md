@@ -12,4 +12,4 @@
 - [x] Aparência antes da loja: sprites em camadas, roupas/cores, regras raciais e salvamento
 - [x] Roupa íntima masculina/feminina e opção descalço na criação
 - [x] Substituir os mapas antigos por cidade pixel art original com gramado, pedra, muros e casas
-- [ ] Equipamento com mãos, anel/colar e bônus de status; floresta com missão independente de 1000 XP
+- [x] Equipamento com mãos, anel/colar e bônus de status; floresta com missão independente de 1000 XP

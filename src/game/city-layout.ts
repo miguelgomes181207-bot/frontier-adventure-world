@@ -25,6 +25,8 @@ export const FOREST_TREES: CityBox[] = [
   ...[192, 336, 592, 736].map(x => ({ x, y: 904, w: 32, h: 40 })),
   ...[144, 272, 656, 784].map(x => ({ x, y: 1016, w: 32, h: 40 })),
   ...[192, 336, 592, 736].map(x => ({ x, y: 1120, w: 32, h: 40 })),
+  ...[400, 528].map(x => ({ x, y: 864, w: 32, h: 40 })),
+  ...[384, 544].map(x => ({ x, y: 1036, w: 32, h: 40 })),
 ];
 export const OBSTACLES: CityBox[] = [...HOUSES, KEEP, FOUNTAIN, ...WALLS, ...TREES, ...FOREST_TREES];
 export function contains(box: CityBox, x: number, y: number, margin = 0) {

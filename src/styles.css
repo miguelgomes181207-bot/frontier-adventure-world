@@ -245,6 +245,12 @@
   --city-leaf: #3e694b;
   --city-leaf-dark: #2b4a3b;
   --city-leaf-light: #618652;
+  --city-forest-floor: #294b38;
+  --city-forest-light: #3d6242;
+  --city-forest-dark: #1e3c31;
+  --city-trail: #776c50;
+  --city-trail-dark: #514c3d;
+  --city-trail-light: #a0936d;
   color: var(--foreground);
 }
 .realm canvas { display: block; image-rendering: pixelated; }

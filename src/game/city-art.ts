@@ -1,4 +1,4 @@
-import { CITY_HEIGHT, CITY_WIDTH, FOUNTAIN, HOUSES, KEEP, PAVING, TREES, WALLS, type CityBox } from './city-layout';
+import { CITY_HEIGHT, CITY_WIDTH, FOREST_TOP, FOREST_TREES, FOUNTAIN, HOUSES, KEEP, PAVING, TREES, WALLS, type CityBox } from './city-layout';
 
 // Original pixel assets, using the same rectangle layers as the hero sprites.
 export type CityPixel = CityBox & { token: string };
@@ -11,9 +11,24 @@ export function cityPixels(): CityPixel[] {
     rect(x + n % 8, y + n % 6, 2, 3, n % 3 ? 'grass-light' : 'grass-dark');
     if (n % 5 === 0) rect(x + 3, y + 4, 3, 1, 'grass-dark');
   }
-  // Stone foundation; each staggered paving stone is hand-shaped in pixels.
+  // The southern road leaves the walls and enters a darker, textured forest floor.
+  rect(0, FOREST_TOP, CITY_WIDTH, CITY_HEIGHT - FOREST_TOP, 'forest-floor');
+  for (let y = FOREST_TOP + 4; y < CITY_HEIGHT; y += 16) for (let x = 4; x < CITY_WIDTH; x += 16) {
+    const n = (x * 11 + y * 5) % 41;
+    rect(x + n % 9, y + n % 7, 3, 2, n % 3 ? 'forest-light' : 'forest-dark');
+  }
+  rect(456, FOREST_TOP, 48, 176, 'trail-dark'); rect(460, FOREST_TOP, 40, 176, 'trail');
+  rect(304, 960, 352, 48, 'trail-dark'); rect(304, 964, 352, 40, 'trail');
+  rect(456, 960, 48, 150, 'trail-dark'); rect(460, 960, 40, 150, 'trail');
+  for (let y = 812; y < 1104; y += 20) rect(470 + (y % 3) * 4, y, 12, 5, 'trail-light');
+  // Creek, mossy waystones and the heart-tree clearing sit beside the trail.
+  rect(620, 940, 104, 12, 'stone-dark'); rect(624, 944, 96, 32, 'water-dark'); rect(628, 948, 88, 24, 'water');
+  for (const x of [636, 664, 692]) rect(x, 952 + x % 8, 18, 2, 'water-light');
+  rect(280, 960, 48, 10, 'forest-dark'); rect(284, 936, 10, 30, 'stone-dark'); rect(306, 928, 12, 38, 'stone-dark');
+  rect(286, 938, 6, 24, 'stone-alt'); rect(308, 930, 8, 32, 'stone'); rect(306, 928, 12, 4, 'leaf-light');
+  for (const [x, y] of [[444, 1060], [504, 1060], [444, 1100], [504, 1100]]) rect(x ?? 0, y ?? 0, 12, 8, 'stone-dark');
   rect(PAVING.x - 4, PAVING.y - 4, PAVING.w + 8, PAVING.h + 12, 'stone-dark');
-  rect(440, 688, 80, 112, 'stone-dark');
+  rect(440, 688, 80, 152, 'stone-dark');
   const pave = (box: CityBox) => {
     for (let y = box.y; y < box.y + box.h; y += 12) for (let x = box.x; x < box.x + box.w; x += 16) {
       const offset = ((y - box.y) / 12) % 2 ? 8 : 0;
@@ -22,7 +37,7 @@ export function cityPixels(): CityPixel[] {
       rect(left + 1, y, width - 2, 1, 'stone-light');
     }
   };
-  pave(PAVING); pave({ x: 442, y: 692, w: 76, h: 108 });
+  pave(PAVING); pave({ x: 442, y: 692, w: 76, h: 148 });
   // Central square and fountain.
   rect(432, 328, 96, 80, 'stone-dark');
   rect(436, 332, 88, 72, 'stone-light');
@@ -92,8 +107,8 @@ export function cityPixels(): CityPixel[] {
   for (const x of [88, 424, 520, 848]) {
     rect(x - 2, 696, 20, 28, 'stone-dark'); rect(x, 698, 16, 22, 'stone'); rect(x - 2, 694, 20, 4, 'stone-light');
   }
-  // Trees around the grassy edge, each built with stepped leaf clusters.
-  for (const tree of TREES) {
+  // Trees around the city and forest, each built with stepped leaf clusters.
+  for (const tree of [...TREES, ...FOREST_TREES]) {
     const { x, y } = tree;
     rect(x + 4, y + 30, 28, 10, 'grass-dark'); rect(x + 14, y + 22, 6, 18, 'timber-dark'); rect(x + 16, y + 24, 2, 14, 'timber');
     rect(x + 8, y, 16, 6, 'leaf-dark'); rect(x + 4, y + 6, 24, 8, 'leaf-dark'); rect(x, y + 14, 32, 12, 'leaf-dark'); rect(x + 4, y + 26, 24, 5, 'leaf-dark');

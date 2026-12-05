@@ -1,6 +1,8 @@
-import { CLOTH_COLORS, EYE_COLORS, HAIR_COLORS, UNCLOTHED_STYLE, hexOf, skinOf, type Appearance } from "./appearance";
+import { CLOTH_COLORS, EYE_COLORS, HAIR_COLORS, UNCLOTHED_STYLE, hexOf, skinOf, type Appearance, type Sex } from "./appearance";
+import { BODY_BASE } from "./body-base";
 
-// Procedural pixel-art hero on a 32x48 grid, drawn as layered SVG rects.
+// Pixel-art hero on a 32x48 grid. The body comes from the player-supplied base sprites
+// (body-base.ts); clothes, hair and race traits are painted onto that silhouette so they fit it.
 type R = { x: number; y: number; w: number; h: number; c: string; o?: number };
 const W = 32, H = 48;
 
@@ -10,191 +12,270 @@ export function shade(hex: string, f: number) {
   return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
 }
 const rr = (x: number, y: number, w: number, h: number, c: string, o?: number): R => (o === undefined ? { x, y, w, h, c } : { x, y, w, h, c, o });
-/** Draws parts with a 1px darker outline behind them. */
-const group = (parts: R[], outline: string): R[] => [...parts.map((p) => rr(p.x - 1, p.y - 1, p.w + 2, p.h + 2, outline)), ...parts];
-const px = (pts: [number, number][], c: string) => pts.map(([x, y]) => rr(x, y, 1, 1, c));
 
-function bodyShape(sex: "m" | "f") {
-  const torso = sex === "m" ? [rr(9, 16, 14, 12, "")] : [rr(10, 16, 12, 6, ""), rr(11, 22, 10, 4, ""), rr(10, 26, 12, 2, "")];
-  const arms = sex === "m" ? [rr(6, 16, 3, 14, ""), rr(23, 16, 3, 14, "")] : [rr(7, 16, 3, 14, ""), rr(22, 16, 3, 14, "")];
-  const legs = [rr(11, 28, 4, 17, ""), rr(17, 28, 4, 17, "")];
-  const feet = [rr(10, 45, 5, 2, ""), rr(17, 45, 5, 2, "")];
-  return { torso, arms, legs, feet, armL: arms[0] ?? rr(6, 16, 3, 14, ""), armR: arms[1] ?? rr(23, 16, 3, 14, "") };
-}
-const paint = (parts: R[], c: string) => parts.map((p) => ({ ...p, c }));
+/** Body landmarks for each base sprite (grid coordinates). */
+const ANATOMY = {
+  m: { headTop: 1, headL: 9, headR: 22, chin: 15, shoulder: 17, chest: 22, waist: 29, legStart: 32, knee: 37, ankle: 42, eyeY: 9, eyeL: 14, eyeR: 19, mouthY: 13, mouthX: 16, earX: 10, hand: 28 },
+  f: { headTop: 2, headL: 10, headR: 22, chin: 16, shoulder: 18, chest: 22, waist: 29, legStart: 33, knee: 37, ankle: 42, eyeY: 10, eyeL: 13, eyeR: 17, mouthY: 14, mouthX: 16, earX: 11, hand: 28 },
+} as const;
+type Anat = (typeof ANATOMY)[Sex];
+type Part = "head" | "torso" | "armL" | "armR" | "leg";
+const TONE: Record<string, number> = { d: 0.74, m: 0.88, l: 1, h: 1.1 };
 
-export function spriteRects(race: string, a: Appearance): R[] {
-  const out: R[] = [];
-  const skin = skinOf(a.skin);
-  const s = skin.hex, sd = shade(s, 0.8), so = shade(s, 0.5);
-  const b = bodyShape(a.sex);
-  const hair = hexOf(HAIR_COLORS, a.hair), hd = shade(hair, 0.7);
-  const eye = hexOf(EYE_COLORS, a.eyes);
-
-  // Back extras: wings, long hair back.
-  if (race === "fada") out.push(rr(1, 15, 7, 11, "#cfe8ff", 0.55), rr(24, 15, 7, 11, "#cfe8ff", 0.55), rr(3, 26, 5, 5, "#e8d0ff", 0.5), rr(24, 26, 5, 5, "#e8d0ff", 0.5));
-  if (race === "gargula") out.push(...group([rr(2, 14, 5, 10, shade(s, 0.7)), rr(25, 14, 5, 10, shade(s, 0.7))], so));
-  if (race === "celestial") out.push(rr(12, 0, 8, 1, "#ffe27a"), rr(11, 1, 1, 1, "#ffe27a"), rr(20, 1, 1, 1, "#ffe27a"));
-
-  // Body
-  const head = rr(11, 4, 10, 10, s), neck = rr(14, 14, 4, 2, s);
-  const ears: R[] = [];
-  if (["elfo", "elfo_negro", "fada", "vampiro", "gnomo"].includes(race)) ears.push(rr(10, 8, 1, 2, s), rr(9, 7, 1, 1, s), rr(21, 8, 1, 2, s), rr(22, 7, 1, 1, s));
-  else ears.push(rr(10, 8, 1, 2, s), rr(21, 8, 1, 2, s));
-  if (race === "homem_fera") ears.push(rr(11, 2, 2, 2, s), rr(19, 2, 2, 2, s));
-  out.push(...group([...paint([...b.legs, ...b.feet, ...b.arms, ...b.torso], s), neck, head, ...ears], so));
-  out.push(...paint(b.legs.map((l) => rr(l.x + 3, l.y, 1, l.h, "")), sd), rr(b.armL.x, b.armL.y, 1, 14, sd), rr(b.armR.x + 2, b.armR.y, 1, 14, sd), rr(19, 5, 2, 8, shade(s, 0.9)));
-  if (race === "homem_fera") out.push(rr(11, 2, 1, 1, shade(s, 0.6)), rr(20, 2, 1, 1, shade(s, 0.6)));
-
-  // Skin textures
-  if (skin.texture === "stone") {
-    const crack = shade(s, 0.6), hi = shade(s, 1.18);
-    out.push(...px([[12, 5], [13, 6], [13, 7], [18, 11], [19, 12], [7, 18], [8, 19], [7, 20], [24, 22], [23, 23], [12, 31], [13, 32], [13, 33], [18, 36], [19, 37], [12, 40], [19, 42], [6, 26], [25, 17]], crack));
-    out.push(...px([[16, 5], [12, 11], [7, 23], [24, 19], [12, 36], [18, 30], [19, 40], [8, 28]], hi));
-  } else if (skin.texture === "orc") {
-    out.push(...px([[12, 6], [18, 5], [13, 12], [7, 19], [8, 24], [24, 21], [23, 26], [12, 33], [19, 35], [13, 41], [18, 39]], shade(s, 0.82)));
-  } else if (skin.texture === "scales") {
-    const sc = shade(s, 0.82);
-    const pts: [number, number][] = [];
-    for (let y = 16; y < 45; y += 2) for (const l of [...b.arms, ...b.legs]) if (y >= l.y && y < l.y + l.h) pts.push([l.x + ((y / 2) % 2 ? 0 : 2), y]);
-    pts.push([12, 5], [14, 5], [16, 5], [18, 5], [13, 6], [17, 6], [19, 6]);
-    out.push(...px(pts, sc));
-  } else if (skin.texture === "fur") {
-    const fc = shade(s, 0.75);
-    const pts: [number, number][] = [];
-    for (let y = 17; y < 44; y += 3) for (const l of [...b.arms, ...b.legs]) if (y >= l.y && y < l.y + l.h) pts.push([l.x + 1, y]);
-    out.push(...px(pts, fc), rr(14, 10, 4, 3, shade(s, 1.2)));
-  } else if (skin.texture === "cyber") {
-    const metal = "#9aa4ae", joint = "#3c444c", glow = "#20f0e0";
-    out.push(rr(b.armL.x, b.armL.y, 3, 14, metal), rr(b.armL.x, b.armL.y + 5, 3, 1, joint), rr(b.armL.x, b.armL.y + 10, 3, 1, joint), rr(b.armL.x + 1, b.armL.y + 2, 1, 2, glow));
-    out.push(rr(11, 8, 2, 4, metal), rr(11, 10, 2, 1, joint), rr(12, 5, 1, 3, glow), rr(17, 33, 4, 1, joint), rr(18, 30, 1, 3, glow));
-    out.push(rr(18, 17, 3, 6, metal), rr(18, 19, 3, 1, joint), rr(19, 21, 1, 2, glow), rr(12, 23, 3, 1, joint));
+function partOf(sex: Sex, x: number, y: number): Part {
+  const a = ANATOMY[sex];
+  if (y <= a.chin) return "head";
+  if (y >= a.legStart) return "leg";
+  if (sex === "m") {
+    if (x <= (y < 24 ? 10 : 9)) return "armL";
+    if (y >= 21 && x >= (y >= 28 ? 24 : 23)) return "armR";
+  } else {
+    if (x <= (y < 22 ? 9 : 10)) return "armL";
+    if (y >= 22 && x >= 24) return "armR";
   }
+  return "torso";
+}
+
+type Cell = { c: string; o?: number };
+class Canvas {
+  cells: (Cell | undefined)[] = new Array(W * H);
+  back: R[] = [];
+  set(x: number, y: number, c: string, o?: number) { if (x >= 0 && x < W && y >= 0 && y < H) this.cells[y * W + x] = o === undefined ? { c } : { c, o }; }
+  rect(x: number, y: number, w: number, h: number, c: string) { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.set(i, j, c); }
+  rects(): R[] {
+    const out: R[] = [...this.back];
+    for (let y = 0; y < H; y++) {
+      let x = 0;
+      while (x < W) {
+        const cell = this.cells[y * W + x];
+        if (!cell) { x++; continue; }
+        let w = 1;
+        while (x + w < W && this.cells[y * W + x + w]?.c === cell.c && this.cells[y * W + x + w]?.o === cell.o) w++;
+        out.push(rr(x, y, w, 1, cell.c, cell.o));
+        x += w;
+      }
+    }
+    return out;
+  }
+}
+
+const hash = (x: number, y: number, k: number) => (((x * 73856093) ^ (y * 19349663) ^ (k * 83492791)) >>> 0) % 100;
+
+export function spriteRects(race: string, ap: Appearance): R[] {
+  const sex = ap.sex === "f" ? "f" : "m";
+  const base = BODY_BASE[sex];
+  const A: Anat = ANATOMY[sex];
+  const px = (x: number, y: number) => base[y]?.[x] ?? ".";
+  const inBody = (x: number, y: number) => px(x, y) !== ".";
+  const cv = new Canvas();
+  const skin = skinOf(ap.skin);
+  const s = skin.hex, so = shade(s, 0.3);
+  const hair = hexOf(HAIR_COLORS, ap.hair);
+  const eye = hexOf(EYE_COLORS, ap.eyes);
+  const cx = Math.round((A.headL + A.headR) / 2);
+
+  // Behind the body: wings, halo.
+  if (race === "fada") cv.back.push(rr(A.headL - 7, A.shoulder - 2, 7, 11, "#cfe8ff", 0.55), rr(A.headR + 1, A.shoulder - 2, 7, 11, "#cfe8ff", 0.55), rr(A.headL - 5, A.shoulder + 9, 5, 5, "#e8d0ff", 0.5), rr(A.headR + 1, A.shoulder + 9, 5, 5, "#e8d0ff", 0.5));
+  if (race === "gargula") {
+    const wing = shade(s, 0.7);
+    for (const [x0, dir] of [[A.headL - 1, -1], [A.headR + 1, 1]] as const) for (let i = 0; i < 6; i++) {
+      const x = x0 + dir * i, top = A.shoulder - 3 + Math.floor(i / 2), len = 11 - i;
+      cv.rect(x, top, 1, len, i === 5 ? so : wing); cv.set(x, top - 1, so); cv.set(x, top + len, so);
+    }
+  }
+
+  // Skin body from the base sprite.
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const t = px(x, y);
+    if (t === ".") continue;
+    cv.set(x, y, t === "#" ? so : shade(s, TONE[t] ?? 1));
+  }
+  const skinPx = (x: number, y: number) => { const t = px(x, y); return t !== "." && t !== "#"; };
+
+  // Ears and race head traits.
+  if (["elfo", "elfo_negro", "fada", "vampiro", "gnomo"].includes(race)) { cv.set(A.headL - 1, A.eyeY - 1, s); cv.set(A.headL - 2, A.eyeY - 2, s); cv.set(A.headL - 1, A.eyeY - 2, so); cv.set(A.headL - 2, A.eyeY - 1, so); cv.set(A.headL, A.eyeY, s); }
+  if (race === "homem_fera") for (const x of [A.headL + 1, A.headR - 3]) { cv.rect(x, A.headTop - 1, 3, 2, s); cv.set(x + 1, A.headTop - 2, so); cv.set(x + 1, A.headTop - 1, shade(s, 0.6)); }
+
+  // Skin textures, kept inside the silhouette.
+  const scatter = (k: number, rate: number, c: string, rows?: [number, number]) => {
+    for (let y = rows?.[0] ?? 0; y <= (rows?.[1] ?? H - 1); y++) for (let x = 0; x < W; x++) if (skinPx(x, y) && hash(x, y, k) < rate) cv.set(x, y, c);
+  };
+  if (skin.texture === "stone") { scatter(1, 9, shade(s, 0.6)); scatter(2, 5, shade(s, 1.2)); }
+  else if (skin.texture === "orc") scatter(3, 7, shade(s, 0.8));
+  else if (skin.texture === "scales") { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (skinPx(x, y) && (x + y * 2) % 4 === 0 && y % 2 === 0) cv.set(x, y, shade(s, 0.8)); }
+  else if (skin.texture === "fur") { scatter(4, 14, shade(s, 0.75)); for (let x = A.mouthX - 1; x <= A.mouthX + 2; x++) cv.set(x, A.mouthY - 1, shade(s, 1.2)); }
+  else if (skin.texture === "cyber") {
+    const metal = "#9aa4ae", joint = "#3c444c", glow = "#20f0e0";
+    for (let y = A.shoulder; y < A.legStart; y++) for (let x = 0; x < W; x++) if (partOf(sex, x, y) === "armL" && inBody(x, y)) cv.set(x, y, px(x, y) === "#" ? "#2a3036" : shade(metal, TONE[px(x, y)] ?? 1));
+    for (let x = 0; x < 12; x++) for (const y of [A.shoulder + 5, A.shoulder + 10]) if (skinPx(x, y) && partOf(sex, x, y) === "armL") cv.set(x, y, joint);
+    cv.set(A.earX + 1, A.eyeY - 1, metal); cv.set(A.earX + 1, A.eyeY, joint); cv.set(A.earX + 2, A.eyeY + 1, metal); cv.set(A.earX + 1, A.eyeY - 3, glow);
+    for (let y = A.chest - 3; y < A.chest + 2; y++) for (let x = cx + 1; x < cx + 4; x++) if (skinPx(x, y)) cv.set(x, y, y === A.chest - 1 ? joint : metal);
+    cv.set(cx + 2, A.chest, glow); cv.set(cx + 2, A.chest + 1, glow);
+  }
+
+  // Clothing helper: paints body pixels that match the filter with the garment colour, keeping shading.
+  const garment = (hex: string, keep: (x: number, y: number, p: Part) => boolean) => {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const t = px(x, y);
+      if (t === "." || !keep(x, y, partOf(sex, x, y))) continue;
+      cv.set(x, y, t === "#" ? shade(hex, 0.4) : shade(hex, TONE[t] ?? 1));
+    }
+  };
+  /** Fills each row between the outermost body pixels (skirts, robes), with an outline at the ends. */
+  const span = (hex: string, y0: number, y1: number, grow = 0) => {
+    for (let y = y0; y <= y1; y++) {
+      let l = -1, r = -1;
+      for (let x = 0; x < W; x++) if (inBody(x, y) && (partOf(sex, x, y) === "leg" || partOf(sex, x, y) === "torso")) { if (l < 0) l = x; r = x; }
+      if (l < 0) continue;
+      l -= grow; r += grow;
+      for (let x = l + 1; x < r; x++) cv.set(x, y, shade(hex, x < cx ? 0.95 : 0.85));
+      cv.set(l, y, shade(hex, 0.4)); cv.set(r, y, shade(hex, 0.4));
+      if (y === y1) for (let x = l; x <= r; x++) cv.set(x, y + 1, shade(hex, 0.4));
+    }
+  };
+  const row = (y: number, c: string, filter: (p: Part) => boolean = (p) => p === "torso") => { for (let x = 0; x < W; x++) if (skinPx(x, y) && filter(partOf(sex, x, y))) cv.set(x, y, c); };
+  const isArm = (p: Part) => p === "armL" || p === "armR";
 
   // Boots
-  const bc = hexOf(CLOTH_COLORS, a.bootsColor);
-  const bootTop = [46, 44, 41, 38, 34, 37, 39, 35, 37, 40, 48][a.boots] ?? 44;
-  const boots: R[] = a.boots === 0
-    ? [rr(10, 46, 5, 1, bc), rr(17, 46, 5, 1, bc), rr(12, 44, 1, 2, bc), rr(19, 44, 1, 2, bc)]
-    : [rr(11, bootTop, 4, 45 - bootTop, bc), rr(17, bootTop, 4, 45 - bootTop, bc), rr(10, 45, 5, 2, bc), rr(17, 45, 5, 2, bc)];
-  const bootDetail: R[] = [rr(10, 46, 5, 1, shade(bc, 0.6)), rr(17, 46, 5, 1, shade(bc, 0.6))];
-  if (a.boots === 5) bootDetail.push(rr(10, 37, 6, 2, shade(bc, 1.25)), rr(16, 37, 6, 2, shade(bc, 1.25)));
-  if (a.boots === 6) bootDetail.push(rr(10, 38, 6, 2, "#e6dcc8"), rr(16, 38, 6, 2, "#e6dcc8"));
-  if (a.boots === 7) for (let y = 36; y < 45; y += 3) bootDetail.push(rr(11, y, 4, 1, shade(bc, 1.3)), rr(17, y, 4, 1, shade(bc, 1.3)));
-  if (a.boots === 8) for (let y = 38; y < 45; y += 2) bootDetail.push(rr(12 + (y % 4 ? 1 : 0), y, 1, 1, "#e6dcc8"), rr(18 + (y % 4 ? 1 : 0), y, 1, 1, "#e6dcc8"));
-  if (a.boots === 9) bootDetail.push(rr(12, 42, 2, 1, "#d8b040"), rr(18, 42, 2, 1, "#d8b040"));
-  if (a.boots !== UNCLOTHED_STYLE) out.push(...group(boots, shade(bc, 0.45)), ...bootDetail);
+  const bc = hexOf(CLOTH_COLORS, ap.bootsColor);
+  const bootTop = [A.ankle + 3, A.ankle, A.ankle - 2, A.ankle - 4, A.knee, A.knee + 1, A.ankle - 3, A.knee - 1, A.ankle - 4, A.ankle - 2, H][ap.boots] ?? A.ankle;
+  if (ap.boots === 0) {
+    garment(bc, (_x, y) => y >= H - 3);
+    row(A.ankle + 1, shade(bc, 0.8), (p) => p === "leg");
+  } else if (ap.boots !== UNCLOTHED_STYLE) {
+    garment(bc, (_x, y, p) => p === "leg" && y >= bootTop);
+    row(H - 3, shade(bc, 0.6), (p) => p === "leg");
+    if (ap.boots === 5) { row(bootTop, shade(bc, 1.25), (p) => p === "leg"); row(bootTop + 1, shade(bc, 1.25), (p) => p === "leg"); }
+    if (ap.boots === 6) { row(bootTop, "#e6dcc8", (p) => p === "leg"); row(bootTop + 1, "#d6cab4", (p) => p === "leg"); }
+    if (ap.boots === 7) for (let y = bootTop + 1; y < H - 3; y += 3) row(y, shade(bc, 1.3), (p) => p === "leg");
+    if (ap.boots === 8) for (let y = bootTop + 1; y < H - 3; y += 2) for (let x = 0; x < W; x++) if (skinPx(x, y) && partOf(sex, x, y) === "leg" && hash(x, 0, 9) % 3 === 0) cv.set(x, y, "#e6dcc8");
+    if (ap.boots === 9) row(A.ankle, "#d8b040", (p) => p === "leg");
+  }
 
   // Pants
-  const pc = hexOf(CLOTH_COLORS, a.pantsColor), pdk = shade(pc, 0.75);
-  const len = [33, 38, 44, 44, 44, 0, 0, 44, 41, 44][a.pants] ?? 44;
-  const pants: R[] = [rr(10, 26, 12, 3, pc)];
-  if (a.pants === 5) pants.push(rr(9, 26, 14, 8, pc));
-  else if (a.pants === 6) pants.push(rr(9, 26, 14, 10, pc), rr(8, 36, 16, 8, pc));
-  else if (a.pants === 4 || a.pants === 8) pants.push(rr(10, 28, 5, len - 28, pc), rr(17, 28, 5, len - 28, pc));
-  else pants.push(rr(11, 28, 4, Math.min(len, bootTop) - 28, pc), rr(17, 28, 4, Math.min(len, bootTop) - 28, pc));
-  const pantsDetail: R[] = [];
-  if (a.pants === 3) pantsDetail.push(rr(11, 35, 4, 3, "#8c939a"), rr(17, 35, 4, 3, "#8c939a"));
-  if (a.pants === 7) for (let x = 11; x < 21; x += 2) if (x !== 15) pantsDetail.push(rr(x, 29, 1, 15, shade(pc, 1.3)));
-  if (a.pants === 8) pantsDetail.push(rr(11, 41, 4, 3, pdk), rr(17, 41, 4, 3, pdk));
-  if (a.pants === 9 || a.pants === 0 || a.pants === 1) pantsDetail.push(rr(10, 26, 12, 1, "#3a2414"), rr(15, 26, 2, 1, "#d8b040"));
-  if (a.pants === 6 || a.pants === 5) pantsDetail.push(rr(9, 26, 14, 1, pdk));
-  if (a.pants !== 5 && a.pants !== 6) pantsDetail.push(rr(15, 29, 2, Math.max(0, Math.min(len, bootTop) - 29), "#00000000"));
-  if (a.pants === UNCLOTHED_STYLE) {
-    const underwear = a.sex === "m"
-      ? [rr(10, 26, 12, 4, pc), rr(11, 30, 4, 2, pc), rr(17, 30, 4, 2, pc)]
-      : [rr(10, 26, 12, 2, pc), rr(11, 28, 10, 1, pc), rr(13, 29, 6, 1, pc), rr(14, 30, 4, 1, pc)];
-    out.push(...group(underwear, shade(pc, 0.45)), rr(10, 26, 12, 1, shade(pc, 1.3)));
-  } else out.push(...group(pants, shade(pc, 0.45)), ...pantsDetail, rr(16, 29, 1, 3, pdk));
-
-  // Shirt
-  const cc = hexOf(CLOTH_COLORS, a.shirtColor), cdk = shade(cc, 0.72), linen = "#e2d8bf";
-  const torso = paint(b.torso, cc);
-  const short = (c: string) => [rr(b.armL.x, 16, 3, 4, c), rr(b.armR.x, 16, 3, 4, c)];
-  const long = (c: string, to = 27) => [rr(b.armL.x, 16, 3, to - 15, c), rr(b.armR.x, 16, 3, to - 15, c)];
-  const shirt: R[] = [];
-  const detail: R[] = [];
-  switch (a.shirt) {
+  const pc = hexOf(CLOTH_COLORS, ap.pantsColor);
+  const cuff = Math.min([A.legStart + 3, A.ankle - 4, A.ankle, A.ankle, A.ankle, 0, 0, A.ankle, A.ankle, A.ankle][ap.pants] ?? A.ankle, bootTop - 1);
+  const legs = (to: number) => garment(pc, (_x, y, p) => (p === "torso" || p === "leg") && y >= A.waist && y <= to);
+  const belt = () => { row(A.waist, "#3a2414"); cv.set(cx, A.waist, "#d8b040"); cv.set(cx + 1, A.waist, "#d8b040"); };
+  switch (ap.pants) {
     case UNCLOTHED_STYLE:
-      if (a.sex === "f") {
-        shirt.push(rr(10, 19, 5, 3, cc), rr(17, 19, 5, 3, cc), rr(15, 20, 2, 1, cc));
-        detail.push(rr(11, 17, 1, 2, cc), rr(20, 17, 1, 2, cc), rr(10, 21, 5, 1, cdk), rr(17, 21, 5, 1, cdk));
-      }
+      garment(pc, (x, y, p) => (p === "torso" || p === "leg") && y >= A.waist + 1 && y <= A.legStart + (sex === "m" ? 1 : 0) && (sex === "m" || y < A.legStart || Math.abs(x - cx) < 4));
+      row(A.waist + 1, shade(pc, 1.3));
       break;
-    case 0: shirt.push(...torso.map((t) => (t.y === 16 ? { ...t, y: 18, h: t.h - 2 } : t)), rr(12, 16, 2, 2, cc), rr(18, 16, 2, 2, cc)); break;
-    case 1: shirt.push(...torso, ...short(cc)); detail.push(rr(15, 16, 2, 2, s)); break;
-    case 2: shirt.push(...torso, ...long(cc)); detail.push(rr(b.armL.x, 26, 3, 1, cdk), rr(b.armR.x, 26, 3, 1, cdk), rr(14, 16, 4, 1, s)); break;
-    case 3: shirt.push(...torso, ...long(cc), rr(10, 27, 12, 5, cc)); detail.push(rr(10, 25, 12, 1, "#3a2414"), rr(15, 25, 2, 1, "#d8b040"), rr(15, 16, 2, 3, s)); break;
-    case 4: shirt.push(...torso, ...short(linen)); detail.push(rr(15, 16, 2, 11, linen), rr(14, 19, 1, 1, cdk), rr(17, 21, 1, 1, cdk), rr(14, 23, 1, 1, cdk)); break;
-    case 5:
-      shirt.push(...torso, ...long(cc), rr(b.armL.x - 1, 15, 5, 3, cc), rr(b.armR.x - 1, 15, 5, 3, cc), rr(10, 27, 12, 3, cc));
-      for (let y = 18; y < 30; y += 3) detail.push(rr(10, y, 12, 1, cdk));
-      break;
-    case 6:
-      shirt.push(...torso, ...long(cc), rr(9, 27, 14, 8, cc));
-      detail.push(rr(16, 17, 1, 18, cdk));
-      break;
-    case 7:
-      shirt.push(...torso, rr(b.armL.x - 1, 16, 4, 13, cc), rr(b.armR.x, 16, 4, 13, cc), rr(9, 27, 14, 9, cc), rr(8, 36, 16, 7, cc));
-      detail.push(rr(15, 17, 2, 26, "#d8b040"), rr(8, 42, 16, 1, "#d8b040"), rr(b.armL.x - 1, 28, 4, 1, "#d8b040"), rr(b.armR.x, 28, 4, 1, "#d8b040"), rr(13, 16, 6, 2, "#d8b040"));
-      break;
-    case 8:
-      shirt.push(...paint(b.torso, linen), rr(b.armL.x - 1, 16, 4, 4, linen), rr(b.armR.x, 16, 4, 4, linen), rr(11, 21, 10, 7, cc));
-      for (let y = 22; y < 27; y += 2) detail.push(rr(15, y, 1, 1, "#e6dcc8"), rr(16, y + 1, 1, 1, "#e6dcc8"));
-      detail.push(rr(13, 16, 6, 1, s));
+    case 5: legs(A.legStart); span(pc, A.legStart - 2, A.legStart + 4, 1); row(A.waist, shade(pc, 0.7)); break;
+    case 6: legs(A.legStart); span(pc, A.legStart - 2, Math.min(A.ankle - 1, bootTop - 1), 1); row(A.waist, shade(pc, 0.7)); break;
+    case 4: case 8:
+      legs(cuff); span(pc, A.legStart - 1, A.legStart, 0);
+      if (ap.pants === 8) for (const y of [cuff - 1, cuff]) row(y, shade(pc, 0.7), (p) => p === "leg");
       break;
     default:
-      shirt.push(...paint(b.torso, linen), ...long(linen, 22), rr(11, 18, 10, 18, cc));
-      detail.push(rr(12, 16, 1, 2, cc), rr(19, 16, 1, 2, cc), rr(11, 25, 10, 1, cdk), rr(b.armL.x, 21, 3, 1, shade(linen, 0.8)), rr(b.armR.x, 21, 3, 1, shade(linen, 0.8)));
+      legs(cuff);
+      if (ap.pants === 3) for (const y of [A.knee - 1, A.knee, A.knee + 1]) row(y, y === A.knee ? "#a4abb2" : "#8c939a", (p) => p === "leg");
+      if (ap.pants === 7) for (let y = A.legStart; y <= cuff; y++) for (let x = 0; x < W; x++) if (x % 2 === 0 && skinPx(x, y)) cv.set(x, y, shade(pc, 1.3));
+      if (ap.pants === 0 || ap.pants === 1 || ap.pants === 9) belt();
   }
-  const shirtShadow = rr(a.sex === "m" ? 21 : 20, 17, 1, 10, cdk);
-  out.push(...group(shirt, shade(cc, 0.45)), ...(a.shirt === UNCLOTHED_STYLE ? [] : [shirtShadow]), ...detail);
-  // Hands visible below sleeves
-  out.push(rr(b.armL.x, 28, 3, 2, skin.texture === "cyber" ? "#9aa4ae" : s), rr(b.armR.x, 28, 3, 2, s));
+
+  // Shirt
+  const cc = hexOf(CLOTH_COLORS, ap.shirtColor), cdk = shade(cc, 0.72), linen = "#e2d8bf", gold = "#d8b040";
+  const top = (hex: string, sleeve: number, hem = A.waist - 1) => garment(hex, (_x, y, p) => y >= A.shoulder - 1 && ((p === "torso" && y <= hem) || (p === "leg" && y <= hem) || (isArm(p) && y <= sleeve)));
+  const shortS = A.shoulder + 4, longS = A.hand - 1;
+  switch (ap.shirt) {
+    case UNCLOTHED_STYLE:
+      if (sex === "f") { garment(cc, (_x, y, p) => p === "torso" && y >= A.chest - 2 && y <= A.chest); row(A.chest, cdk); }
+      break;
+    case 0: garment(cc, (x, y, p) => p === "torso" && y >= A.shoulder + 1 && y < A.waist && (y > A.shoulder + 2 || Math.abs(x - cx) > 2)); break;
+    case 1: top(cc, shortS); for (let x = cx - 1; x <= cx + 1; x++) cv.set(x, A.shoulder, s); break;
+    case 2: top(cc, longS); row(longS, cdk, isArm); break;
+    case 3: top(cc, longS, A.legStart + 3); span(cc, A.legStart, A.legStart + 3); row(A.waist - 1, "#3a2414"); cv.set(cx, A.waist - 1, gold); break;
+    case 4:
+      top(linen, shortS);
+      garment(cc, (x, y, p) => p === "torso" && y >= A.shoulder && y < A.waist && Math.abs(x - cx) > 0);
+      for (let y = A.chest - 3; y < A.waist; y += 2) cv.set(cx - 1, y, cdk);
+      break;
+    case 5:
+      top(cc, longS, A.legStart);
+      for (let y = A.shoulder + 1; y <= A.legStart; y += 3) row(y, cdk, (p) => p !== "head" && p !== "leg");
+      row(A.shoulder, shade(cc, 1.2), isArm);
+      break;
+    case 6: top(cc, longS, A.legStart + 6); span(cc, A.legStart, A.legStart + 6, 1); for (let y = A.shoulder; y <= A.legStart + 6; y++) cv.set(cx, y, cdk); break;
+    case 7:
+      top(cc, longS, A.ankle); span(cc, A.waist, A.ankle - 1, 1);
+      for (let y = A.shoulder; y < A.ankle; y++) cv.set(cx, y, gold);
+      row(longS, gold, isArm); for (let x = 0; x < W; x++) if (cv.cells[A.ankle * W + x]?.c === shade(cc, 0.4)) cv.set(x, A.ankle - 1, gold);
+      break;
+    case 8:
+      top(linen, shortS);
+      garment(cc, (_x, y, p) => p === "torso" && y >= A.chest && y < A.waist);
+      for (let y = A.chest + 1; y < A.waist; y += 2) { cv.set(cx, y, "#e6dcc8"); cv.set(cx + 1, y + 1, "#e6dcc8"); }
+      break;
+    default:
+      top(linen, A.shoulder + 7);
+      garment(cc, (x, y, p) => (p === "torso" || p === "leg") && y >= A.chest - 2 && y <= A.legStart + 6 && Math.abs(x - cx) <= 4);
+      for (let y = A.legStart + 1; y <= A.legStart + 6; y++) { cv.set(cx - 5, y, shade(cc, 0.4)); cv.set(cx + 5, y, shade(cc, 0.4)); for (let x = cx - 4; x <= cx + 4; x++) cv.set(x, y, shade(cc, 0.9)); }
+      for (let x = cx - 5; x <= cx + 5; x++) cv.set(x, A.legStart + 7, shade(cc, 0.4));
+      row(A.waist - 2, cdk);
+      cv.set(cx - 3, A.chest - 4, cc); cv.set(cx + 3, A.chest - 4, cc);
+  }
 
   // Face
-  const glow = a.eyes.startsWith("brilho") || a.eyes === "ciano";
-  const brow = race === "golem" || race === "gargula" ? shade(s, 0.55) : hd;
-  if (a.expression === "sonolento") out.push(rr(13, 9, 2, 1, glow ? eye : "#f4f4f4"), rr(17, 9, 2, 1, glow ? eye : "#f4f4f4"), rr(14, 9, 1, 1, eye), rr(17, 9, 1, 1, eye), rr(13, 8, 2, 1, sd), rr(17, 8, 2, 1, sd));
-  else out.push(rr(13, 8, 2, 2, glow ? eye : "#f4f4f4"), rr(17, 8, 2, 2, glow ? eye : "#f4f4f4"), ...(glow ? [] : [rr(14, 8, 1, 2, eye), rr(17, 8, 1, 2, eye)]));
-  if (glow) out.push(rr(12, 7, 8, 4, eye, 0.18));
-  if (a.expression === "bravo") out.push(...px([[13, 6], [14, 7], [18, 6], [17, 7]], brow));
-  else if (a.expression === "surpreso") out.push(rr(13, 5, 2, 1, brow), rr(17, 5, 2, 1, brow));
-  else if (a.expression === "serio") out.push(rr(13, 7, 2, 1, brow), rr(17, 7, 2, 1, brow));
-  else out.push(rr(13, 6, 2, 1, brow), rr(17, 6, 2, 1, brow));
-  const mouth = shade(s, 0.55);
-  const m: Record<string, R[]> = {
-    neutro: [rr(15, 11, 2, 1, mouth)],
-    sorriso: [rr(14, 11, 1, 1, mouth), rr(15, 12, 2, 1, mouth), rr(17, 11, 1, 1, mouth)],
-    serio: [rr(14, 12, 4, 1, mouth)],
-    bravo: [rr(14, 12, 4, 1, mouth), rr(14, 11, 1, 1, mouth), rr(17, 11, 1, 1, mouth)],
-    surpreso: [rr(15, 11, 2, 2, "#3a1a1a")],
-    sonolento: [rr(15, 12, 1, 1, mouth)],
-  };
-  out.push(...(m[a.expression] ?? m["neutro"] ?? []));
-  out.push(rr(16, 10, 1, 1, sd));
-  if (race === "orc" || race === "goblin") out.push(rr(14, 12, 1, 1, "#f0ead0"), rr(17, 12, 1, 1, "#f0ead0"));
-  if (race === "vampiro") out.push(rr(15, 12, 1, 1, "#ffffff"), rr(16, 12, 1, 1, "#ffffff"));
-  if (race === "draconato") out.push(...group([rr(12, 2, 1, 2, "#d8cfb0"), rr(19, 2, 1, 2, "#d8cfb0"), rr(11, 1, 1, 1, "#d8cfb0"), rr(20, 1, 1, 1, "#d8cfb0")], "#5a5040"));
-  if (race === "gargula") out.push(...group([rr(12, 2, 1, 2, shade(s, 0.7)), rr(19, 2, 1, 2, shade(s, 0.7))], so));
-
-  // Hair (hood covers it)
-  const hs = a.hairStyle;
-  const base = [rr(10, 3, 12, 3, hair), rr(10, 6, 1, 3, hair), rr(21, 6, 1, 3, hair)];
-  const hairParts: R[] = [];
-  if (hs === 1 || hs === 2 || hs === 3 || hs === 4 || hs === 5 || hs === 7) hairParts.push(...base);
-  if (hs === 2) hairParts.push(...px([[11, 2], [13, 1], [13, 2], [16, 1], [16, 2], [19, 2], [20, 2]], hair));
-  if (hs === 3) hairParts.push(rr(11, 6, 7, 1, hair));
-  if (hs === 4) hairParts.push(rr(14, 0, 4, 3, hair));
-  if (hs === 5) hairParts.push(rr(21, 7, 2, 10, hair));
-  if (hs === 6) hairParts.push(rr(10, 3, 12, 3, hair), rr(9, 5, 2, 14, hair), rr(21, 5, 2, 14, hair), rr(11, 6, 3, 1, hair));
-  if (hs === 7) hairParts.push(rr(21, 7, 2, 16, hair));
-  if (hs === 8) hairParts.push(rr(14, 0, 4, 6, hair));
-  if (a.shirt !== 6 && hairParts.length) {
-    out.push(...group(hairParts, shade(hair, 0.45)), rr(12, 4, 6, 1, shade(hair, 1.25)));
-    if (hs === 7) for (let y = 9; y < 23; y += 3) out.push(rr(21, y, 2, 1, hd));
+  const glow = ap.eyes.startsWith("brilho") || ap.eyes === "ciano";
+  const brow = race === "golem" || race === "gargula" ? shade(s, 0.55) : shade(hair, 0.7);
+  const white = glow ? eye : "#f4f4f4";
+  const ey = A.eyeY;
+  for (const ex of [A.eyeL, A.eyeR]) {
+    if (ap.expression === "sonolento") { cv.set(ex, ey + 1, white); cv.set(ex + 1, ey + 1, eye); cv.set(ex, ey, shade(s, 0.75)); cv.set(ex + 1, ey, shade(s, 0.75)); }
+    else { cv.set(ex, ey, white); cv.set(ex, ey + 1, white); cv.set(ex + 1, ey, glow ? eye : eye); cv.set(ex + 1, ey + 1, glow ? eye : shade(eye, 0.7)); }
+    const by = ap.expression === "surpreso" ? ey - 3 : ap.expression === "serio" ? ey - 1 : ey - 2;
+    if (ap.expression === "bravo") { cv.set(ex, ey - 2, brow); cv.set(ex + 1, ey - 1, brow); }
+    else { cv.set(ex, by, brow); cv.set(ex + 1, by, brow); }
   }
-  if (a.shirt === 6) out.push(...group([rr(10, 2, 12, 4, cc), rr(10, 6, 2, 9, cc), rr(20, 6, 2, 9, cc)], shade(cc, 0.45)), rr(12, 5, 8, 1, cdk));
-  return out.filter((p) => p.w > 0 && p.h > 0 && p.c !== "#00000000");
-}
+  if (glow) cv.back.length, cv.set(A.eyeL - 1, ey, eye, 0.5), cv.set(A.eyeR + 2, ey, eye, 0.5);
+  const mouth = shade(s, 0.55), mx = A.mouthX, my = A.mouthY;
+  const mouths: Record<string, [number, number, string?][]> = {
+    neutro: [[mx, my], [mx + 1, my]],
+    sorriso: [[mx - 1, my - 1], [mx, my], [mx + 1, my], [mx + 2, my - 1]],
+    serio: [[mx - 1, my], [mx, my], [mx + 1, my], [mx + 2, my]],
+    bravo: [[mx - 1, my], [mx, my - 1], [mx + 1, my - 1], [mx + 2, my]],
+    surpreso: [[mx, my - 1, "#3a1a1a"], [mx + 1, my - 1, "#3a1a1a"], [mx, my, "#3a1a1a"], [mx + 1, my, "#3a1a1a"]],
+    sonolento: [[mx, my]],
+  };
+  for (const [x, y, c] of mouths[ap.expression] ?? mouths["neutro"] ?? []) cv.set(x, y, c ?? mouth);
+  if (race === "orc" || race === "goblin") { cv.set(mx - 1, my + 1, "#f0ead0"); cv.set(mx + 2, my + 1, "#f0ead0"); }
+  if (race === "vampiro") { cv.set(mx, my + 1, "#ffffff"); cv.set(mx + 1, my + 1, "#ffffff"); }
+  const horn = race === "draconato" ? "#d8cfb0" : race === "gargula" ? shade(s, 0.7) : null;
+  if (horn) for (const x of [A.headL + 3, A.headR - 3]) { cv.set(x, A.headTop - 1, horn); cv.set(x, A.headTop - 2, horn); cv.set(x + (x < cx ? -1 : 1), A.headTop - 3, horn); }
 
+  // Hair (a hood covers it)
+  const hood = ap.shirt === 6;
+  const hs = ap.hairStyle, hline = ey - 3;
+  const hairDark = shade(hair, 0.45);
+  const headPx = (x: number, y: number) => inBody(x, y) && y <= A.chin;
+  const paintHair = (keep: (x: number, y: number) => boolean) => {
+    for (let y = 0; y <= A.chin; y++) for (let x = 0; x < W; x++) if (headPx(x, y) && keep(x, y)) cv.set(x, y, px(x, y) === "#" ? hairDark : shade(hair, x < cx ? 0.9 : 1.05));
+  };
+  if (!hood && hs !== 0) {
+    if (hs === 8) {
+      paintHair((x, y) => y <= hline && Math.abs(x - cx) <= 1);
+      cv.rect(cx - 1, A.headTop - 2, 3, 2, hair); cv.set(cx - 2, A.headTop - 1, hairDark); cv.set(cx + 2, A.headTop - 1, hairDark);
+    } else {
+      paintHair((x, y) => y <= hline || ((x <= A.headL + 1 || x >= A.headR - 1) && y <= ey + (hs === 6 ? 3 : 0)));
+      for (let x = A.headL + 3; x <= A.headR - 4; x++) cv.set(x, A.headTop + 1, shade(hair, 1.25));
+    }
+    if (hs === 2) for (const x of [A.headL + 2, A.headL + 5, cx, A.headR - 5, A.headR - 2]) { cv.set(x, A.headTop - 1, hair); cv.set(x, A.headTop, hair); }
+    if (hs === 3) for (let x = A.headL + 2; x < cx + 2; x++) { cv.set(x, hline + 1, hair); if (x < cx - 1) cv.set(x, hline + 2, hair); }
+    if (hs === 4) { cv.rect(cx - 2, A.headTop - 3, 4, 3, hair); cv.rect(cx - 2, A.headTop - 3, 4, 1, hairDark); }
+    if (hs === 5) { cv.rect(A.headR + 1, hline, 2, 11, hair); cv.set(A.headR + 3, hline + 2, hairDark); for (let y = hline; y < hline + 11; y += 3) cv.set(A.headR + 2, y, hairDark); }
+    if (hs === 6) { cv.rect(A.headL - 1, hline, 2, A.chin - hline + 4, hair); cv.rect(A.headR, hline, 2, A.chin - hline + 4, hair); cv.rect(A.headL - 2, hline + 1, 1, A.chin - hline + 3, hairDark); cv.rect(A.headR + 2, hline + 1, 1, A.chin - hline + 3, hairDark); }
+    if (hs === 7) { cv.rect(A.headR, hline + 1, 2, 16, hair); for (let y = hline + 3; y < hline + 17; y += 3) cv.rect(A.headR, y, 2, 1, shade(hair, 0.7)); cv.rect(A.headR + 2, hline + 2, 1, 14, hairDark); }
+  }
+  if (hood) {
+    for (let y = 0; y <= A.chin + 1; y++) for (let x = 0; x < W; x++) {
+      const inner = y > hline && x > A.headL + 1 && x < A.headR - 1;
+      if (inBody(x, y) && !inner) cv.set(x, y, px(x, y) === "#" ? shade(cc, 0.4) : shade(cc, x < cx ? 0.95 : 0.8));
+    }
+    for (let x = A.headL; x <= A.headR; x++) cv.set(x, A.headTop - 1, shade(cc, 0.4));
+    for (let x = A.headL + 2; x < A.headR - 1; x++) cv.set(x, hline + 1, cdk);
+  }
+  if (race === "celestial") { for (let x = cx - 4; x <= cx + 4; x++) cv.set(x, A.headTop - 3, "#ffe27a"); cv.set(cx - 5, A.headTop - 2, "#ffe27a"); cv.set(cx + 5, A.headTop - 2, "#ffe27a"); }
+  return cv.rects().filter((p) => p.w > 0 && p.h > 0);
+}
